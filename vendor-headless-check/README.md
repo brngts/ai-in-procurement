@@ -7,8 +7,10 @@ API or its MCP server.
 Give it a vendor name or a link to the docs. It researches the public
 documentation and gives you:
 
-- **a headless score** in percent, with the API and the MCP score shown
-  separately,
+- **an overall score** in percent, built from four named parts: coverage
+  (can each step be done without logging in), built for automation, events
+  (webhooks) and developer experience,
+- the API and the MCP coverage shown separately,
 - what you can and can't do without logging in,
 - red flags, for example an MCP server that can only search or read,
 - what it couldn't check, and how sure the result is,
@@ -32,9 +34,23 @@ every vendor, because math is never done by AI.
 4. "Not documented" is not "not possible". The report shows both, a best
    case (if every unknown were a yes) and a certainty level.
 
-It also checks four signals: API sign-in (OAuth or API key), webhooks, whether
-the vendor says its own product runs on the public API (the best sign of
-all), and whether the docs are public.
+5. An MCP server whose tools are not published shows as "unknown", not 0%.
+
+Coverage is half of the overall score. The other half comes from short
+yes/partly/no checks, each with a link:
+
+| Part | Weight | Why it matters | What it checks |
+|---|---|---|---|
+| Coverage | 50% | Decides whether each step can be done without logging in at all. | The action list above |
+| Built for automation | 20% | Decides whether a robot can run unattended, safely, on real volumes. | Works without a person logging in, scoped access, file uploads, pagination, filters incl. "changed since", published rate limits, custom fields in the same call |
+| Events | 10% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. | Webhooks for the main objects, set up by API, signed, retried |
+| Developer experience | 20% | Decides how many days it takes to build and how often it breaks. | REST/JSON or GraphQL (not SOAP), downloadable spec, getting-started guide, API keys without a ticket, test environment, examples, error codes, docs an AI can read, public docs |
+
+The weights are fixed in the script. Don't change them to make a vendor look
+better or worse; if you change them, change them for every vendor.
+
+It also shows the API sign-in method and whether the vendor says its own
+product runs on the public API (the best sign of all).
 
 A made-up example (vendor "Tidemark") is in
 [`skills/vendor-headless-check/example/`](skills/vendor-headless-check/example/):
@@ -55,9 +71,11 @@ Then: "How headless is [vendor]?" or "Run a headless check on [docs link]."
 
 ## No code execution?
 
-Some chat tools can't run scripts. Then ask the AI for the two tables only,
-paste `actions.csv` into a spreadsheet and add these columns (row 2 shown,
-with `api` in column C and `mcp` in column D):
+Some chat tools can't run scripts. Then ask the AI for the two tables only
+and do the math in a spreadsheet.
+
+**Coverage.** Paste `actions.csv` into a sheet and add these columns (row 2
+shown, with `api` in column C and `mcp` in column D):
 
 | Column | Formula |
 |---|---|
@@ -65,8 +83,17 @@ with `api` in column C and `mcp` in column D):
 | MCP points | `=IF(D2="yes",1,IF(D2="partial",0.5,0))` |
 | Headless points | `=MAX(H2,I2)` (the two columns above) |
 
-Leave out the delete rows. Each score is the column's sum divided by the
-number of rows.
+Leave out the delete rows. Each coverage score is the column's sum divided by
+the number of rows.
+
+**Parts.** Paste `signals.csv` into a second sheet (value in column B) and
+add a points column: `=IF(B2="yes",1,IF(B2="partial",0.5,IF(B2="na","",0)))`.
+For `docs_access` use public = 1, partly_login = 0.5, login = 0. Each part's
+score is the average of its checks' points, skipping empty cells (the
+checks per part are listed in `SKILL.md`, step 4).
+
+**Overall** = 0.5 × coverage + 0.2 × automation + 0.1 × events + 0.2 ×
+developer experience, rounded.
 
 ## Good to know
 

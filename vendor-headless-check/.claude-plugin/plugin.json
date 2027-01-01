@@ -1,6 +1,6 @@
 {
   "name": "vendor-headless-check",
-  "description": "Researches a software vendor's public docs and scores how much of the platform can be run without logging in, through its API and its MCP server.",
-  "version": "0.1.0",
+  "description": "Researches a software vendor's public docs and scores how much of the platform can be run without logging in, through its API and its MCP server, plus webhooks, automation readiness and docs quality.",
+  "version": "0.2.0",
   "author": { "name": "Procurement that builds (starter kit)" }
 }

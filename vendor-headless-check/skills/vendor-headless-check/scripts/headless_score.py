@@ -9,14 +9,25 @@ actions.csv columns:
   api / mcp: yes | partial | no | unknown
 signals.csv columns:
   signal,value,source,note
-  signals: api_auth, webhooks, same_api, mcp, docs_access (see SKILL.md)
+  platform signals: api_auth, same_api, mcp
+  checks for the other parts (yes | partial | no | unknown | na, see SKILL.md):
+    events: webhooks, webhook_setup_api, webhook_signed, webhook_retries
+    automation: unattended_auth, scopes, attachments, pagination, filtering, rate_limits,
+                custom_fields_inline
+    developer experience: modern_api, open_spec, getting_started, self_serve_auth, sandbox,
+                examples, errors, ai_readable_docs, docs_access
 
 Formula (fixed, the same for every vendor):
   points per action: yes = 1, partial = 0.5, no = 0, unknown = 0
   API score      = API points / number of scored actions
   MCP score      = MCP points / number of scored actions
-  Headless score = per action the better of API and MCP, summed / number of scored actions
+  MCP, checked   = MCP points / actions whose MCP answer is documented (unknowns left out)
+  Coverage       = headless score: per action the better of API and MCP, summed / scored actions
   Best case      = the same, if every "unknown" turned out to be "yes"
+                   (when the vendor has no MCP server, MCP unknowns stay at 0)
+  Each other part = its checks: yes/public = 1, partial/partly_login = 0.5,
+                   no/login/unknown = 0, "na" left out; points / checks counted
+  Overall score  = 50% coverage + 20% automation + 10% events + 20% developer experience
   Delete actions are shown but not scored, unless --include-delete.
 """
 import argparse
@@ -32,6 +43,60 @@ SIGNAL_VALUES = {
     "mcp": {"official_remote", "official_local", "official", "community", "none", "unknown"},
     "docs_access": {"public", "partly_login", "login", "unknown"},
 }
+PARTS = {
+    "events": {
+        "title": "Events (webhooks)",
+        "why": "The vendor tells your systems the moment something happens, instead of your side asking every few hours.",
+        "weight": 0.10,
+        "checks": {
+            "webhooks": "Webhooks for the main business objects (partly = only a few events)",
+            "webhook_setup_api": "Webhooks can be set up through the API, not only in the admin screen",
+            "webhook_signed": "Webhook messages are signed, so you can check they really come from the vendor",
+            "webhook_retries": "Failed webhook deliveries are retried",
+        },
+    },
+    "automation": {
+        "title": "Built for automation",
+        "why": "Decides whether a robot can run unattended, safely, on real volumes.",
+        "weight": 0.20,
+        "checks": {
+            "unattended_auth": "Works without a person logging in: API key, OAuth client credentials or service account",
+            "scopes": "Access can be limited to what the automation needs (scopes or roles per key)",
+            "attachments": "Files such as contracts or invoices can be uploaded and downloaded by API",
+            "pagination": "Long lists come in documented pages",
+            "filtering": "Lists can be filtered, including 'changed since'",
+            "rate_limits": "Rate limits are published and the response says when to retry",
+            "custom_fields_inline": "Custom fields can be set in the same call that creates the record",
+        },
+    },
+    "devx": {
+        "title": "Developer experience",
+        "why": "Decides how many days it takes to build and how often it breaks.",
+        "weight": 0.20,
+        "checks": {
+            "modern_api": "REST/JSON or GraphQL for the scored actions (partly = SOAP/XML for some of them)",
+            "open_spec": "Machine-readable spec you can download (OpenAPI or GraphQL schema)",
+            "getting_started": "Getting-started guide that ends in a first working call",
+            "self_serve_auth": "An admin can create the API key or OAuth client in the product, no ticket",
+            "sandbox": "Test environment you can use (partly = on request or paid)",
+            "examples": "Request and response examples on the reference pages",
+            "errors": "Error format and error codes documented",
+            "ai_readable_docs": "Docs an AI can read: llms.txt, Markdown pages or a docs MCP",
+            "docs_access": "API docs are public, no login needed",
+        },
+    },
+}
+WEIGHT_COVERAGE = 0.50
+COVERAGE_WHY = "Decides whether each step can be done without logging in at all."
+CHECK_VALUES = {"yes", "partial", "no", "unknown", "na"}
+for _part in PARTS.values():
+    for _name in _part["checks"]:
+        if _name not in SIGNAL_VALUES:
+            SIGNAL_VALUES[_name] = CHECK_VALUES
+SIGNAL_VALUES["webhooks"] = CHECK_VALUES
+CHECK_POINTS = {"yes": 1.0, "partial": 0.5, "no": 0.0, "unknown": 0.0,
+                "public": 1.0, "partly_login": 0.5, "login": 0.0}
+ALL_CHECKS = {name for part in PARTS.values() for name in part["checks"]}
 VALUE_LABELS = {
     "oauth": "OAuth", "api_key": "API key", "oauth_and_api_key": "OAuth and API key",
     "user_login": "Only a user's login", "none": "None", "unknown": "Not documented",
@@ -39,7 +104,7 @@ VALUE_LABELS = {
     "official_remote": "Official, hosted by the vendor", "official_local": "Official, runs on your computer",
     "official": "Official (hosting not stated)",
     "community": "Community-built only", "public": "Public", "partly_login": "Partly behind a login",
-    "login": "Behind a login",
+    "login": "Behind a login", "na": "Does not apply",
 }
 
 
@@ -81,6 +146,8 @@ def load_signals(path):
             continue
         if value not in SIGNAL_VALUES[name]:
             problems.append(f"{name} is '{value}', use one of {', '.join(sorted(SIGNAL_VALUES[name]))}")
+        if name in ALL_CHECKS and name != "docs_access" and value in ("yes", "partial", "no") and not (row.get("source") or "").strip():
+            problems.append(f"{name} = {value} needs a link in source")
         signals[name] = {"value": value, "source": (row.get("source") or "").strip(),
                          "note": (row.get("note") or "").strip()}
     for name in SIGNAL_VALUES:
@@ -94,20 +161,35 @@ def pct(part, whole):
     return round(100 * part / whole) if whole else 0
 
 
-def score(rows):
+def score(rows, no_mcp=False):
     scored = [r for r in rows if r["scored"]]
     n = len(scored)
     api = sum(POINTS[r["api"]] for r in scored)
     mcp = sum(POINTS[r["mcp"]] for r in scored)
     both = sum(max(POINTS[r["api"]], POINTS[r["mcp"]]) for r in scored)
     best = sum(max(1.0 if r["api"] == "unknown" else POINTS[r["api"]],
-                   1.0 if r["mcp"] == "unknown" else POINTS[r["mcp"]]) for r in scored)
+                   1.0 if r["mcp"] == "unknown" and not no_mcp else POINTS[r["mcp"]]) for r in scored)
+    mcp_known = [r for r in scored if r["mcp"] != "unknown"]
     return {
         "n": n, "api": pct(api, n), "mcp": pct(mcp, n), "headless": pct(both, n),
-        "best": pct(best, n),
+        "best": pct(best, n), "mcp_known_n": len(mcp_known),
+        "mcp_checked": pct(sum(POINTS[r["mcp"]] for r in mcp_known), len(mcp_known)),
         "api_unknown": sum(r["api"] == "unknown" for r in scored),
         "mcp_unknown": sum(r["mcp"] == "unknown" for r in scored),
     }
+
+
+def part_score(signals, part):
+    counted = [CHECK_POINTS[signals[name]["value"]] for name in PARTS[part]["checks"]
+               if signals[name]["value"] != "na"]
+    return pct(sum(counted), len(counted)), len(counted)
+
+
+def overall(s, signals):
+    total = WEIGHT_COVERAGE * s["headless"]
+    for part in PARTS:
+        total += PARTS[part]["weight"] * part_score(signals, part)[0]
+    return round(total)
 
 
 def certainty(s, signals):
@@ -173,6 +255,18 @@ def red_flags(rows, s, signals):
         flags.append("The API docs need a customer login. You can't check before you buy, so ask for them.")
     if signals["same_api"]["value"] == "no":
         flags.append("The vendor's own product does not run on the public API. New features reach you late.")
+    if signals["modern_api"]["value"] == "no":
+        flags.append("Old-style SOAP/XML API only. Every integration costs more to build and to maintain.")
+    elif signals["modern_api"]["value"] == "partial":
+        flags.append("Part of the API is old-style SOAP/XML. Some actions need a second, harder API.")
+    if signals["custom_fields_inline"]["value"] == "no":
+        flags.append("Custom fields need extra API calls after the record is created.")
+    if signals["unattended_auth"]["value"] in ("no", "unknown"):
+        flags.append("No documented way to run without a person logging in. Automations would break when that person leaves.")
+    if signals["rate_limits"]["value"] in ("no", "unknown"):
+        flags.append("Rate limits are not published. Bulk jobs may be cut off without warning.")
+    if signals["sandbox"]["value"] in ("no", "unknown"):
+        flags.append("No documented test environment. You would test against live data.")
     if s["best"] - s["headless"] >= 30:
         flags.append(f"Too much is unknown: the score could be anywhere from {s['headless']}% to {s['best']}%.")
     return flags
@@ -188,18 +282,49 @@ def link(value, url):
 
 def report(rows, signals, s):
     level, reasons = certainty(s, signals)
+    total = overall(s, signals)
+    mcp_unknown_cell = f"{s['mcp_unknown']} of {s['n']} actions"
+    if signals["mcp"]["value"] == "none":
+        mcp_cell, mcp_unknown_cell = "No MCP server", ""
+    elif s["mcp_unknown"] == 0:
+        mcp_cell = f"{s['mcp']}%"
+    elif s["mcp_known_n"]:
+        mcp_cell = (f"{s['mcp']}% ({s['mcp_checked']}% of the {s['mcp_known_n']} actions "
+                    "with a documented answer)")
+    else:
+        mcp_cell = "Unknown (the tools are not published, so no action could be checked)"
     out = []
-    out.append("## Headless score\n")
+    out.append("## Score\n")
+    out.append("| Part | Score | Weight | Why it matters |")
+    out.append("|---|---|---|---|")
+    out.append(f"| **Overall** | **{total}%** | | |")
+    out.append(f"| Coverage (headless: API or MCP) | {s['headless']}% | {round(WEIGHT_COVERAGE*100)}% | {COVERAGE_WHY} |")
+    for part, info in PARTS.items():
+        sc, n = part_score(signals, part)
+        out.append(f"| {info['title']} | {sc}% | {round(info['weight']*100)}% | {info['why']} |")
+    out.append("")
+    out.append("### Coverage in detail\n")
     out.append("| | Score | Not documented |")
     out.append("|---|---|---|")
-    out.append(f"| **Headless (API or MCP)** | **{s['headless']}%** | |")
     out.append(f"| Through the API | {s['api']}% | {s['api_unknown']} of {s['n']} actions |")
-    out.append(f"| Through the MCP server | {s['mcp']}% | {s['mcp_unknown']} of {s['n']} actions |")
+    out.append(f"| Through the MCP server | {mcp_cell} | {mcp_unknown_cell} |")
     out.append(f"| Best case, if every unknown is a yes | {s['best']}% | |")
     out.append(f"| Certainty | {level} | |")
     out.append("")
     out.append(f"{s['n']} actions scored. Yes = 1 point, partly = 0.5, no or unknown = 0. "
+               "An MCP action whose tools are not published counts as unknown, shown in the last column. "
                "Certainty: " + "; ".join(reasons) + ".\n")
+    for part, info in PARTS.items():
+        sc, n = part_score(signals, part)
+        out.append(f"### {info['title']}: {sc}%\n")
+        out.append("| Check | Finding | Source |")
+        out.append("|---|---|---|")
+        for key, label in info["checks"].items():
+            sig = signals[key]
+            src = f"[link]({sig['source']})" if sig["source"] else ""
+            finding = VALUE_LABELS.get(sig["value"], sig["value"]) + (f" ({sig['note']})" if sig["note"] else "")
+            out.append(f"| {label} | {finding} | {src} |")
+        out.append("")
 
     out.append("## By business object\n")
     out.append("| Object | Actions | API | MCP | Headless |")
@@ -236,8 +361,8 @@ def report(rows, signals, s):
     out.append("## Platform signals\n")
     out.append("| Signal | Finding | Source |")
     out.append("|---|---|---|")
-    labels = {"api_auth": "API sign-in", "webhooks": "Webhooks", "same_api": "Vendor uses its own public API",
-              "mcp": "MCP server", "docs_access": "Docs access"}
+    labels = {"api_auth": "API sign-in", "same_api": "Vendor uses its own public API",
+              "mcp": "MCP server"}
     for key, label in labels.items():
         sig = signals[key]
         src = f"[link]({sig['source']})" if sig["source"] else ""
@@ -261,7 +386,7 @@ def main():
     args = ap.parse_args()
     rows = load_actions(args.actions, args.include_delete)
     signals = load_signals(args.signals)
-    s = score(rows)
+    s = score(rows, no_mcp=signals["mcp"]["value"] == "none")
     text = report(rows, signals, s)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
