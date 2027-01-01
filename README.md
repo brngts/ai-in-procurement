@@ -42,9 +42,11 @@ green **Code** button, then **Download ZIP**. Unzip it, open a new chat, upload
   whether.
 - **Math is never done by AI.** The AI reads and explains. Code, a workflow or
   a table does the numbers.
-- **Context, not prompts.** Stop retyping long prompts. Keep your rules,
-  playbooks and skills in one shared place, in Markdown, pointing at live
-  documents instead of PDFs. A short `CLAUDE.md` tells the AI where things are.
+- **Context, not prompts.** Stop retyping long prompts. Context engineering
+  means building the whole set of context your AI works from: policies,
+  playbooks, skills, diagrams, references and lessons learned, in one shared
+  place, in Markdown, pointing at live documents instead of PDFs. A short
+  `CLAUDE.md` is only the entry point that tells the AI where to look.
 - **Plug your AI in (MCP).** Connect your AI tool to the systems you already
   use, so it looks things up instead of guessing.
 - **Apps, not PDFs.** Ask for an interactive HTML page instead of a deck or a

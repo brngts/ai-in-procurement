@@ -10,9 +10,11 @@ structure, replace the content with your own.
 ## Why a repo and not a long prompt
 
 A long prompt gets copied, tweaked and pasted again by every buyer, and nobody
-knows which version the AI saw. Here the AI always loads one short file,
-`CLAUDE.md`, which only says where things live. For each task it opens just the
-files it needs: a renewal question opens the renewal playbook and the approval
+knows which version the AI saw. Here the context is the whole repo: policies,
+playbooks, diagrams, skills, references and lessons learned, shared and
+reviewed. That whole set is the context engineering, not any single file.
+`CLAUDE.md` is just the entry point: the AI always loads it, and it only says
+where things live. For each task the AI then opens just the files it needs: a renewal question opens the renewal playbook and the approval
 logic, a contract review opens the contract-review skill. Everything else stays
 closed, so the context stays small and current.
 
