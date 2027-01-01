@@ -20,16 +20,48 @@ closed, so the context stays small and current.
 
 ## What's inside
 
-| Folder | What goes here | Example |
+| Folder | What goes here | Start with |
 |---|---|---|
-| `CLAUDE.md` | Loaded automatically. Short. Points to everything else. | |
-| `policies/` | Rules and limits. Each file links to the live source. | `approval-logic.md` |
-| `playbooks/` | How we run a recurring process, step by step. | `saas-renewal.md` |
-| `diagrams/` | Process maps in Mermaid. AI reads them, GitHub draws them. | `approval-flow.mmd` |
-| `skills/` | Repeatable tasks a person or an agent picks up. | `contract-review/SKILL.md` |
-| `references/` | Facts: suppliers, categories, cost centres, systems. | `supplier-master.md` |
-| `knowledge/` | What we learned the hard way. | `category-notes.md` |
-| `outputs/` | Templates and examples of finished work, as HTML pages. | `examples/rfp-cloud-hosting.html` |
+| `CLAUDE.md` | Loaded automatically. Short. Says where things live and six rules. | |
+| `policies/` | Rules, limits and positions. The only place numbers live. | `approval-logic.md`, `contract-standards.md` |
+| `playbooks/` | How a recurring process runs, step by step. | `intake-to-signature.md`, `saas-renewal.md` |
+| `diagrams/` | Process maps in Mermaid. AI reads them, GitHub draws them. | `review-routing.mmd` |
+| `skills/` | Repeatable tasks with checks, decision tables and a fixed output. | `contract-review/SKILL.md` |
+| `references/` | Facts: suppliers, categories, review owners, systems. | `supplier-master.md` |
+| `knowledge/` | Decisions and lessons. What we learned the hard way. | `decision-log.md` |
+| `outputs/` | Templates and worked examples of finished work. | `examples/` |
+
+## How the pieces fit
+
+One request, followed through the repo:
+
+1. **Intake.** `skills/intake-triage` reads the request, checks it against
+   `policies/purchasing-policy.md` and names the tier from
+   `policies/supplier-risk-tiers.md`.
+2. **Routing.** `policies/approval-logic.md` says who approves (by amount) and
+   which reviews run (by risk and topic). `diagrams/review-routing.mmd` draws it.
+   `references/review-owners.md` says who does each review and how fast.
+3. **Reviews.** Security, privacy (`policies/data-protection.md`), AI
+   (`policies/ai-tools.md`, `skills/ai-tool-review`) and contract
+   (`policies/contract-standards.md`, `skills/contract-review`) run in parallel.
+   Each clause has a preferred position, a fallback, a walk-away point and
+   wording to send back.
+4. **Send-back and signature.** One consolidated message to the supplier
+   (`playbooks/intake-to-signature.md`). Anything accepted past a fallback goes
+   into `knowledge/decision-log.md`.
+5. **Renewal.** `skills/renewal-brief` starts 90 days before the notice date and
+   checks what changed since signature.
+
+Every skill has a worked example, so you can see what good output looks like
+before you run it: `skills/contract-review/examples/` and `outputs/examples/`.
+
+## Things to try
+
+- "Review this order form." (paste one, or use the Northwind example)
+- "We want to buy an AI meeting-notes tool for Sales. What do we need?"
+- "Brightline Data renews in March. Should we renew?"
+- "Who approves a 40,000 EUR agency contract with customer data?"
+- "The supplier refuses our liability cap. What can I accept?"
 
 ## How to use it
 
@@ -62,3 +94,4 @@ and on merge everyone gets the new version. See `CONTRIBUTING.md`.
    Google Docs, Confluence). Don't paste PDFs.
 4. Turn the one task your team repeats most into a skill.
 5. Put it in GitHub and let the team change it through pull requests.
+6. Keep a decision log from day one. Every exception, one line, with who decided.

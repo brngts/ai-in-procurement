@@ -1,0 +1,17 @@
+%% Which reviews run, in parallel. Source: policies/approval-logic.md, section 2
+flowchart TD
+    R[Complete purchase request] --> T{Risk tier<br/>from Check supplier}
+    T -->|Tier 1| L1[Light contract check<br/>5 clauses]
+    T -->|Tier 2| S2[Security review<br/>Head of IT]
+    T -->|Tier 2| N2[NDA]
+    T -->|Tier 3| S3[Security review<br/>+ pen test summary]
+    T -->|Tier 3| LG[Legal contract review]
+    T -->|Tier 3| PV[Privacy review<br/>DPO]
+    R --> Q1{Personal data<br/>beyond logins?}
+    Q1 -->|yes| PV
+    R --> Q2{AI features<br/>on our data?}
+    Q2 -->|yes| AI[AI review<br/>feature, tool or platform]
+    R --> Q3{Individual<br/>contractor?}
+    Q3 -->|yes| PP[People review<br/>classification]
+    L1 & S2 & N2 & S3 & LG & PV & AI & PP --> A[Approval by amount<br/>policies/approval-logic.md]
+    A --> SG[Signature and filing]
