@@ -102,6 +102,19 @@ html[data-theme="light"] #tip{background:#FFFFFF;box-shadow:0 12px 32px rgba(25,
 #tip .r b{margin-left:auto;font-weight:500;padding-left:24px}
 #tip .r em{font-style:normal;color:var(--t2);font-size:14px;min-width:48px;text-align:right}
 #tip .note{margin-top:8px;font-size:15px;line-height:20px;color:var(--t2);max-width:320px}
+
+.mtop{display:flex;justify-content:space-between;align-items:center}
+.back{font-family:var(--sans);font-size:24px;line-height:32px;font-weight:500;padding:14px 32px;border-radius:400px;border:0;background:var(--pink);color:#191919;cursor:pointer;transition:transform .15s}
+.back:hover{transform:scale(1.04)}
+#mDetail{display:none}#math.all #mDetail{display:block}#math.all #mSimple{display:none}
+.mrow{margin-top:22px}.mrow span{display:block;margin-bottom:6px}.mrow b{display:block;font-weight:400;font-size:26px;line-height:34px}
+.msum{margin-top:32px;padding-top:20px;border-top:2px solid var(--grid)}
+.msum .ln{display:flex;justify-content:space-between;font-size:24px;line-height:36px;color:var(--t2)}
+.msum .tot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:40px;line-height:48px;font-weight:500;color:var(--t1)}
+.msum .tot .cap{font-size:14px;line-height:18px;padding:6px 14px}
+.mfoot{position:absolute;left:96px;right:96px;bottom:64px;display:flex;justify-content:space-between;align-items:center}
+.mfoot .key{font-size:16px;padding:12px 22px}
+#mSimple .mcol{display:flex;flex-direction:column}#mSimple .msum{margin-top:auto}#mSimple .mcol{min-height:520px}
 </style></head><body>
 <div id="viewport"><div id="stage">
   <div class="dots"></div>
@@ -143,27 +156,53 @@ html[data-theme="light"] #tip{background:#FFFFFF;box-shadow:0 12px 32px rgba(25,
   </div>
 
   <div id="math">
-    <div class="caps"><span class="dt"></span><span class="cap pk">Terms and math</span><span class="dt"></span><span class="cap">No AI in here</span><span class="dt"></span></div>
-    <h2 class="h40" style="margin-top:24px">Every total is plain code you can check by hand.</h2>
-    <div class="mcols">
-      <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vP)"></span> Pellory, per user</div>
-        <ul class="terms"><li>€62 per user a month (1 to 150), €52 (151 to 300), €42 after</li><li>Minimum 180 users, up to 5M records included</li><li>No yearly increase for the term</li><li>Onboarding €120,000</li></ul>
-        <div class="code">(tiers(max(users, 180))
+    <div class="mtop"><div class="caps"><span class="dt"></span><span class="cap pk">Terms and math</span><span class="dt"></span><span class="cap">No AI in here</span><span class="dt"></span></div>
+      <button class="back" id="mBack">&larr; Back to comparison</button></div>
+    <div id="mSimple">
+      <h2 class="h40" style="margin-top:28px">Three ways to charge. Plain code adds them up.</h2>
+      <p class="b24 sec" id="mSet" style="margin-top:8px"></p>
+      <div class="mcols">
+        <div class="mcol" data-v="pellory"><div class="h28"><span class="chip" style="background:var(--vP)"></span> Pellory</div>
+          <div class="mrow"><span class="m14 sec">Charges for</span><b>Users: €62, €52, then €42 a month.</b></div>
+          <div class="mrow"><span class="m14 sec">Yearly increase</span><b data-up>None</b></div>
+          <div class="mrow"><span class="m14 sec">One-off</span><b>€120,000 onboarding</b></div>
+          <div class="msum"></div></div>
+        <div class="mcol" data-v="calderine"><div class="h28"><span class="chip" style="background:var(--vC)"></span> Calderine</div>
+          <div class="mrow"><span class="m14 sec">Charges for</span><b>Records: €26, €18, then €14 per 1,000.</b></div>
+          <div class="mrow"><span class="m14 sec">Yearly increase</span><b data-up>None</b></div>
+          <div class="mrow"><span class="m14 sec">One-off</span><b>€15,000 setup</b></div>
+          <div class="msum"></div></div>
+        <div class="mcol" data-v="velloway"><div class="h28"><span class="chip" style="background:var(--vV)"></span> Velloway</div>
+          <div class="mrow"><span class="m14 sec">Charges for</span><b>A flat €12,500 a month. 40% off year 1.</b></div>
+          <div class="mrow"><span class="m14 sec">Yearly increase</span><b data-up>9% a year</b></div>
+          <div class="mrow"><span class="m14 sec">One-off</span><b>None</b></div>
+          <div class="msum"></div></div>
+      </div>
+      <div class="mfoot"><span class="b24" id="mChk"></span><button class="key" id="mAll">Show formulas</button></div>
+    </div>
+    <div id="mDetail">
+      <h2 class="h40" style="margin-top:28px">Every total is plain code you can check by hand.</h2>
+      <div class="mcols">
+        <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vP)"></span> Pellory, per user</div>
+          <ul class="terms"><li>€62 per user a month (1 to 150), €52 (151 to 300), €42 after</li><li>Minimum 180 users, up to 5M records included, then €2,000 per 500k</li><li>No yearly increase for the term</li><li>Onboarding €120,000</li></ul>
+          <div class="code">(tiers(max(users, 180))
  + 2,000 × ceil(max(0, blocks − 5,000) ÷ 500))
  × 12  + 120,000 once</div></div>
-      <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vC)"></span> Calderine, per record</div>
-        <ul class="terms"><li>Unlimited users, platform €1,000 a month</li><li>€26 per 1,000 records a month (first 250k), €18 to 1M, €14 after</li><li>Price fixed for the term, implementation €15,000</li></ul>
-        <div class="code">(1,000 + tiers(blocks)) × 12
+        <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vC)"></span> Calderine, per record</div>
+          <ul class="terms"><li>Unlimited users, platform €1,000 a month</li><li>€26 per 1,000 records a month (first 250k), €18 to 1M, €14 after</li><li>Price fixed for the term, implementation €15,000</li></ul>
+          <div class="code">(1,000 + tiers(blocks)) × 12
  + 15,000 once</div></div>
-      <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vV)"></span> Velloway, platform</div>
-        <ul class="terms"><li>€12,500 a month, includes 250 users and 600k records</li><li>Extra user €60 a month, extra 1,000 records €12 a month</li><li>40% off year 1, then 9% increase a year, no setup fee</li></ul>
-        <div class="code">(12,500 × (0.6 in year 1)
+        <div class="mcol"><div class="h28"><span class="chip" style="background:var(--vV)"></span> Velloway, platform</div>
+          <ul class="terms"><li>€12,500 a month, includes 250 users and 600k records</li><li>Extra user €60 a month, extra 1,000 records €12 a month</li><li>40% off year 1, then 9% increase a year, no setup fee</li></ul>
+          <div class="code">(12,500 × (0.6 in year 1)
  + 60 × max(0, users − 250)
  + 12 × max(0, blocks − 600))
  × 12 × (1 + min(9%, cap))^t</div></div>
+      </div>
+      <p class="b18 sec" style="margin-top:20px"><span class="mono">users(t)</span> from the HR plan via MCP · <span class="mono">blocks(t) = ceil(round(400,000 × (1 + growth)^t) ÷ 1,000)</span> · tiers are graduated, each band at its own rate · t = 0 in year 1. The check below caught one bug: 400,000 × 1.3² came out as 676,000.0000000001 and was billed as 677 blocks.</p>
+      <table class="chk" id="chk"></table>
+      <div class="mfoot"><span></span><button class="key" id="mLess">Show less</button></div>
     </div>
-    <p class="b18 sec" style="margin-top:20px"><span class="mono">users(t)</span> from the HR plan via MCP · <span class="mono">blocks(t) = ceil(round(400,000 × (1 + growth)^t) ÷ 1,000)</span> · tiers are graduated, each band at its own rate · t = 0 in year 1. The check below caught one bug: 400,000 × 1.3² came out as 676,000.0000000001 and was billed as 677 blocks.</p>
-    <table class="chk" id="chk"></table>
   </div>
 
 <script>
@@ -427,7 +466,7 @@ function update(){
   const {volumes:v, res:r} = evaluate(HR_PLAN, S.rec, {years:S.years, cap:S.cap});
   const order = V.slice().sort((a,b) => r[a].total - r[b].total);
   if (!hover) hideTip();
-  chart1(r); chart2(r); chart3(r, order);
+  chart1(r); chart2(r); chart3(r, order); renderMath(r);
   if (hover && hover.c === 3) {
     const k = hover.k, p = r[k].parts;
     showTip(NAME[k] + ', ' + S.years + ' years', PARTS.map(([key,label,op]) => ({c: op ? 'var(' + CV[k] + ');opacity:' + op : '', l:label, v:eur(p[key])})).filter((x,i) => Math.abs(p[PARTS[i][0]]) >= 1 || i === 0),
@@ -484,18 +523,34 @@ function renderChecks(){
       + '<td>' + (c.ok ? '<span class="ok">MATCH</span>' : '<span class="bad">DIFFERS</span>') + '</td></tr>';
   });
   $('chk').innerHTML = h;
+  const n = res.filter(c => c.ok).length;
+  $('mChk').textContent = 'Checked against ' + res.length + ' cases worked out by hand: ' + (n === res.length ? 'all ' + n + ' match.' : n + ' of ' + res.length + ' match.');
 }
 renderChecks();
 
-const toggleMath = () => $('math').classList.toggle('open');
+const openMath = on => { const m = $('math'); if (on) stopTour(); m.classList.toggle('open', on); if (!on) m.classList.remove('all'); };
+const toggleMath = () => openMath(!$('math').classList.contains('open'));
+function renderMath(r){
+  const best = V.reduce((a,k) => r[k].total < r[a].total ? k : a, V[0]);
+  $('mSet').textContent = 'Right now: ' + S.years + ' years, records grow ' + Math.round(S.rec*100) + '% a year, ' + (S.cap >= 0.09 ? 'no cap on increases' : 'increases capped at ' + Math.round(S.cap*100) + '%') + '.';
+  document.querySelectorAll('#mSimple .mcol').forEach(col => {
+    const k = col.dataset.v, x = r[k], up = TERMS[k].uplift;
+    if (up) col.querySelector('[data-up]').textContent = S.cap < up ? (S.cap > 0 ? 'Capped at ' + Math.round(S.cap*100) + '%' : 'None (capped at 0%)') : Math.round(up*100) + '% a year';
+    col.querySelector('.msum').innerHTML = '<div class="ln"><span>' + S.years + ' years of fees</span><span>' + eur(x.total - x.oneOff) + '</span></div>'
+      + '<div class="ln"><span>One-off</span><span>' + (x.oneOff ? '+ ' + eur(x.oneOff) : '€0') + '</span></div>'
+      + '<div class="tot"><span>' + eur(x.total) + '</span>' + (k === best ? '<span class="cap pk">Cheapest</span>' : '') + '</div>';
+  });
+}
 const toggleTheme = () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; update(); };
-const replay = () => { $('math').classList.remove('open'); build(); startTour(4200); };
-$('kM').onclick = toggleMath; $('math').onclick = () => $('math').classList.remove('open'); $('kD').onclick = toggleTheme; $('kR').onclick = replay;
+const replay = () => { openMath(false); build(); startTour(4200); };
+$('kM').onclick = toggleMath; $('mBack').onclick = () => openMath(false); $('mAll').onclick = () => $('math').classList.add('all'); $('mLess').onclick = () => $('math').classList.remove('all'); $('kD').onclick = toggleTheme; $('kR').onclick = replay;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && /Arrow/.test(e.key)) return;
   const k = e.key.toLowerCase();
   if (k === 'm') toggleMath(); else if (k === 'd') toggleTheme(); else if (k === 'r') replay();
-  else if (k === 'escape') $('math').classList.remove('open');
+  else if (k === 'escape') openMath(false);
+  else return;
+  e.stopPropagation();
 });
 
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(replay);
