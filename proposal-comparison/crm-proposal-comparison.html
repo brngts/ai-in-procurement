@@ -471,7 +471,7 @@ function update(){
   if (hover && hover.c === 3) {
     const k = hover.k, p = r[k].parts;
     showTip(NAME[k] + ', ' + S.years + ' years', PARTS.map(([key,label,op]) => ({c: op ? 'var(' + CV[k] + ');opacity:' + op : '', l:label, v:eur(p[key])})).filter((x,i) => Math.abs(p[PARTS[i][0]]) >= 1 || i === 0),
-      r[k].clauses.filter(c => Math.abs(c.delta) >= 1).map(c => c.delta < 0 ? 'The ' + c.label + ' saves ' + eur(-c.delta) + '.' : 'The ' + c.label + ' adds ' + eur(c.delta) + '.').join(' ') || 'No clause changes the price here.', true);
+      (k === order[0] ? 'Cheapest. ' : eur(r[k].total - r[order[0]].total) + ' more than ' + NAME[order[0]] + '. ') + (r[k].clauses.filter(c => Math.abs(c.delta) >= 1).map(c => c.delta < 0 ? 'The ' + c.label + ' saves ' + eur(-c.delta) + '.' : 'The ' + c.label + ' adds ' + eur(c.delta) + '.').join(' ') || 'No clause changes the price here.'), true);
   }
   const y1 = V.reduce((a,b) => r[b].years[0] + r[b].oneOff < r[a].years[0] + r[a].oneOff ? b : a);
   $('take').innerHTML = y1 === order[0]
