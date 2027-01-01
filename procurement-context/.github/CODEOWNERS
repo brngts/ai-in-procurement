@@ -1,0 +1,6 @@
+# Who reviews what (example handles)
+/policies/                         @brightwater/procurement-lead
+/policies/contract-standards.md    @brightwater/procurement-lead @brightwater/legal
+/playbooks/                        @brightwater/procurement-lead
+/skills/                           @brightwater/finance-systems @brightwater/procurement-lead
+/CLAUDE.md                         @brightwater/procurement-lead @brightwater/finance-systems

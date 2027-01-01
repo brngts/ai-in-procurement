@@ -1,0 +1,6 @@
+{
+  "name": "team-process-interview",
+  "description": "Interviews one procurement team member for about 40 minutes about how they really work and writes one long, detailed Markdown file of it.",
+  "version": "0.1.0",
+  "author": { "name": "Procurement that builds (starter kit)" }
+}

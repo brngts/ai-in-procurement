@@ -1,0 +1,14 @@
+%% Approval flow. Source: policies/approval-logic.md
+flowchart TD
+    A[Purchase request] --> B{12-month value, net EUR}
+    B -->|up to 10k| C[Budget owner]
+    B -->|10k to 50k| D[Head of department]
+    B -->|above 50k| E[CFO]
+    C --> T{Risk tier}
+    D --> T
+    E --> T
+    T -->|Tier 1| P[Create PO]
+    T -->|Tier 2| S[Security review<br/>Head of IT]
+    T -->|Tier 3| S3[Security review + DPA by Legal + CFO]
+    S --> P
+    S3 --> P

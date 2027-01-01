@@ -1,0 +1,14 @@
+%% Source to pay, the big picture
+flowchart LR
+    N[Need] --> I[Intake]
+    I --> S{New supplier?}
+    S -->|yes| O[Onboarding]
+    S -->|no| Q[Quotes or RFP]
+    O --> Q
+    Q --> C[Contract review]
+    C --> AP[Approval]
+    AP --> PO[Purchase order]
+    PO --> GR[Goods or service received]
+    GR --> INV[Invoice, 3-way match]
+    INV --> PAY[Payment]
+    C -. renewal date .-> REN[Renewal, 90 days before]
