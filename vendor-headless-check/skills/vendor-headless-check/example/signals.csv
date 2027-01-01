@@ -1,0 +1,6 @@
+signal,value,source,note
+api_auth,oauth_and_api_key,https://docs.example.com/api/auth,
+webhooks,partial,https://docs.example.com/api/webhooks,Only invoices and purchase orders
+same_api,unknown,,Not mentioned anywhere in the docs
+mcp,official_remote,https://docs.example.com/mcp,12 tools
+docs_access,partly_login,https://docs.example.com/contracts,Contracts module docs need a customer login
