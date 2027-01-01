@@ -1,0 +1,6 @@
+{
+  "name": "getting-started",
+  "description": "A guided setup for the Procurement that builds starter kit: asks about your team, your AI tool and what IT allows, then walks you through the first week one step at a time.",
+  "version": "0.1.0",
+  "author": { "name": "Procurement that builds (starter kit)" }
+}
