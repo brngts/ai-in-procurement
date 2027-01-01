@@ -8,7 +8,9 @@ flowchart TD
     D --> T
     E --> T
     T -->|Tier 1| P[Create PO]
-    T -->|Tier 2| S[Security review<br/>Head of IT]
-    T -->|Tier 3| S3[Security review + DPA by Legal + CFO]
+    T -->|Tier 2| S[Security review<br/>Head of IT + NDA]
+    T -->|Tier 3| S3[Security review + DPA by Legal<br/>+ privacy review + CFO]
     S --> P
     S3 --> P
+    A -. AI features .-> AI[AI review] --> P
+    A -. more than 36 months .-> CF[CFO] --> P

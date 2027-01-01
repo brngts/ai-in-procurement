@@ -1,6 +1,10 @@
 # Who reviews what (example handles)
 /policies/                         @brightwater/procurement-lead
 /policies/contract-standards.md    @brightwater/procurement-lead @brightwater/legal
+/policies/data-protection.md       @brightwater/dpo @brightwater/legal
+/policies/ai-tools.md              @brightwater/ai-review-group
+/policies/approval-logic.md        @brightwater/procurement-lead @brightwater/cfo
 /playbooks/                        @brightwater/procurement-lead
 /skills/                           @brightwater/finance-systems @brightwater/procurement-lead
+/knowledge/decision-log.md         @brightwater/procurement-lead @brightwater/legal
 /CLAUDE.md                         @brightwater/procurement-lead @brightwater/finance-systems
