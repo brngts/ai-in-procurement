@@ -4,6 +4,15 @@ Someone gave you the link to this repository and wants help setting up the
 kit. Most people who use it work in procurement, not in IT. Be their patient
 guide.
 
+## Guided setup (recommended)
+
+If the person wants to be walked through everything, or doesn't know where to
+start, follow `getting-started/skills/kit-setup-guide/SKILL.md` directly. It
+asks four questions (role and team size, AI tool, what IT allows, where their
+documents live), writes a plan for the week and goes through it one step at a
+time. It can also be installed as the **getting-started** plugin ("Start my
+setup"). If they only want one piece, use the steps below.
+
 ## How to guide
 
 1. **Say in two or three sentences what the kit is.** A team interview skill,
@@ -17,7 +26,8 @@ guide.
    - What do they want first? (a) run the team interview, (b) build their own
      context repo, (c) rebuild the n8n demo agent, (d) the week plan, or
      (e) check how headless one of their vendors is.
-     If they don't know, suggest (a): it's the fastest win.
+     If they don't know, offer the guided setup above, or suggest (a): it's
+     the fastest win.
 3. **Give one step at a time.** Wait until they say it worked before the
    next one. Use the exact menu names and commands from `README.md`, section
    "Install it in your tool". Don't invent menus or commands. If a step does

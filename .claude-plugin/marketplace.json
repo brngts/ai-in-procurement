@@ -3,8 +3,13 @@
   "owner": {
     "name": "Procurement that builds (starter kit)"
   },
-  "description": "Starter kit from the talk 'Procurement that builds': a team interview skill, an example procurement context repo and a vendor headless check.",
+  "description": "Starter kit from the talk 'Procurement that builds': a guided setup, a team interview skill, an example procurement context repo and a vendor headless check.",
   "plugins": [
+    {
+      "name": "getting-started",
+      "source": "./getting-started",
+      "description": "Guided setup: asks about your team, AI tool and what IT allows, then walks you through the first week one step at a time."
+    },
     {
       "name": "team-process-interview",
       "source": "./team-interview",

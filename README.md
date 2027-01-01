@@ -13,10 +13,15 @@ Claude, Copilot or another assistant that can open links:
 
 ```text
 Please read https://github.com/brngts/ai-in-procurement, starting with
-AGENTS.md and README.md. Then guide me step by step to set up this kit in
-the AI tool I use. Ask me which tool I use and what I want to do first.
+AGENTS.md and README.md. Then run the guided setup in
+getting-started/skills/kit-setup-guide/SKILL.md with me: ask me your
+questions, make a plan for my first week and take me through it.
 One step at a time, and wait for me after each step.
 ```
+
+The guided setup asks about your team, your AI tool, what IT allows and where
+your documents live, then walks you through the week below. At the end of each
+day it gives you a short progress note: paste it into a new chat to carry on.
 
 **Option 2: your assistant can't open the link.** On this page, click the
 green **Code** button, then **Download ZIP**. Unzip it, open a new chat, upload
@@ -28,6 +33,7 @@ green **Code** button, then **Download ZIP**. Unzip it, open a new chat, upload
 
 | Folder | What it is | Use it to |
 |---|---|---|
+| [`getting-started/`](getting-started/) | A guided setup skill. It asks four questions, writes your plan for the first week and takes you through it one step at a time, including the message to IT. | Start here if you don't know where to start. |
 | [`team-interview/`](team-interview/) | A skill that interviews one team member for about 40 minutes (voice works best) and writes one long Markdown file of how they work. Plus a guide and a prompt that turns everyone's files into one structure. | Get what your team knows out of people's heads in one week. |
 | [`procurement-context/`](procurement-context/) | An example **context repo** for a fictional company, Brightwater Group: a short `CLAUDE.md`, policies, playbooks, Mermaid diagrams, references, lessons learned, six skills and an interactive HTML RFP example. It also works as a Claude plugin. | See what good context looks like, then build your own. |
 | [`supplier-onboarding-agent/`](supplier-onboarding-agent/) | The n8n demo: an agent with a skill and two sub-workflows that checks a new supplier (live EU VAT check, duplicates, risk tier, approver) and creates it only after a person approves. Importable workflows and step-by-step build notes. | See "the agent decides what, the workflow decides how, you decide whether" working. |
@@ -74,11 +80,12 @@ Add the whole kit as a plugin marketplace (no download needed):
 
 1. Go to **Customize > Plugins** ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)).
 2. Click **Add > Add marketplace** and enter `brngts/ai-in-procurement`.
-3. Add the plugin you want: **team-process-interview** (the interview),
+3. Add the plugin you want: **getting-started** (the guided setup),
+   **team-process-interview** (the interview),
    **procurement-context** (the example context and its skills) and/or
    **vendor-headless-check** (scores a vendor's API and MCP).
 4. Skills need **code execution and file creation** turned on in your settings.
-5. New chat: "Start my process interview."
+5. New chat: "Start my setup." (or "Start my process interview.")
 
 On Team and Enterprise plans an Owner decides whether you can add
 marketplaces. If you can't, ask your admin, or upload the skill instead: zip
@@ -89,6 +96,7 @@ the folder `team-interview/skills/team-process-interview` and upload it under
 
 ```text
 /plugin marketplace add brngts/ai-in-procurement
+/plugin install getting-started@ai-in-procurement
 /plugin install team-process-interview@ai-in-procurement
 /plugin install procurement-context@ai-in-procurement
 /plugin install vendor-headless-check@ai-in-procurement
@@ -114,6 +122,9 @@ personally. Two ways to get the interview skill there:
 
 Then in Copilot Chat (agent mode): "Start my process interview."
 
+The guided setup too: `gh skill install brngts/ai-in-procurement kit-setup-guide`,
+or copy `getting-started/skills/kit-setup-guide` into `.github/skills/`. Then: "Start my setup."
+
 The headless check works the same way: `gh skill install brngts/ai-in-procurement vendor-headless-check`,
 or copy `vendor-headless-check/skills/vendor-headless-check` into `.github/skills/`.
 Then: "How headless is [vendor]?"
@@ -129,9 +140,14 @@ example has an `AGENTS.md` that points to its `CLAUDE.md`. Docs:
 Open [`team-interview/skills/team-process-interview/SKILL.md`](team-interview/skills/team-process-interview/SKILL.md),
 copy everything after the second `---` line, paste it into a new chat and add
 "Start the interview now." The interview works the same way. Ask for the
-Markdown file at the end.
+Markdown file at the end. The guided setup works the same way with
+[`getting-started/skills/kit-setup-guide/SKILL.md`](getting-started/skills/kit-setup-guide/SKILL.md)
+and "Start my setup."
 
 ## Your first week
+
+The guided setup (`getting-started/`) walks you through this week step by step.
+
 
 | Day | Do this |
 |---|---|
