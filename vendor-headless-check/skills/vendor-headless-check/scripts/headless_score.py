@@ -31,7 +31,7 @@ Formula (fixed, the same for every vendor):
                    (when the vendor has no MCP server, MCP unknowns stay at 0)
   Each other part = its checks: yes/public = 1, partial/partly_login = 0.5,
                    no/login/unknown = 0, "na" left out; points / checks counted
-  Overall score  = 50% coverage + 20% automation + 10% events + 20% developer experience
+  Overall score  = 45% coverage + 20% automation + 15% events + 20% developer experience
                    (a part whose checks are all "na" is left out and the other weights
                    are scaled up so they still add up to 100%)
   Delete actions are shown but not scored, unless --include-delete.
@@ -57,7 +57,7 @@ PARTS = {
     "events": {
         "title": "Events (webhooks)",
         "why": "The vendor tells your systems the moment something happens, instead of your side asking every few hours.",
-        "weight": 0.10,
+        "weight": 0.15,
         "checks": {
             "webhooks": "Webhooks for the main business objects (partly = only a few events)",
             "webhook_setup_api": "Webhooks can be set up through the API, not only in the admin screen",
@@ -96,7 +96,7 @@ PARTS = {
         },
     },
 }
-WEIGHT_COVERAGE = 0.50
+WEIGHT_COVERAGE = 0.45
 COVERAGE_WHY = "Decides whether each step can be done without logging in at all."
 CHECK_VALUES = {"yes", "partial", "no", "unknown", "na"}
 for _part in PARTS.values():

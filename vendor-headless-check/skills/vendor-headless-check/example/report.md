@@ -3,7 +3,7 @@
 > Made-up example. Tidemark is not a real company and the links go to
 > example.com. It shows what the skill's report looks like.
 
-**Tidemark scores 64% overall. About 70% of the work can be run headless
+**Tidemark scores 62% overall. About 70% of the work can be run headless
 (API 67%, MCP 33%), certainty low.** Most daily work can be done through the
 API, but approvals still need someone to log in, the MCP server does a third of what the API can, and webhooks are the weakest part (38%).
 
@@ -19,9 +19,9 @@ API, but approvals still need someone to log in, the MCP server does a third of 
 
 | Part | Score | Weight | Why it matters |
 |---|---|---|---|
-| **Overall** | **64%** | | |
-| Coverage (headless: API or MCP) | 70% | 50% | Decides whether each step can be done without logging in at all. |
-| Events (webhooks) | 38% | 10% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. |
+| **Overall** | **62%** | | |
+| Coverage (headless: API or MCP) | 70% | 45% | Decides whether each step can be done without logging in at all. |
+| Events (webhooks) | 38% | 15% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. |
 | Built for automation | 57% | 20% | Decides whether a robot can run unattended, safely, on real volumes. |
 | Developer experience | 67% | 20% | Decides how many days it takes to build and how often it breaks. |
 

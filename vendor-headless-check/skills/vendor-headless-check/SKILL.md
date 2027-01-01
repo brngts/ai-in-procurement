@@ -137,7 +137,7 @@ a link, the same as the actions.
 
 | Part (weight) | check | `yes` when the docs show... |
 |---|---|---|
-| Events (10%) | `webhooks` | Events for most business objects (`partial` = only a few) |
+| Events (15%) | `webhooks` | Events for most business objects (`partial` = only a few) |
 | | `webhook_setup_api` | Webhook endpoints can be created through the API |
 | | `webhook_signed` | Deliveries are signed (HMAC or similar) |
 | | `webhook_retries` | Failed deliveries are retried |
@@ -293,7 +293,7 @@ Parts and overall:
 - Each check: `yes`/`public` = 1, `partial`/`partly_login` = 0.5,
   `no`/`unknown`/`login` = 0, `na` left out. A part's score = the average of
   its checks.
-- Overall = 50% coverage + 20% built for automation + 10% events + 20%
+- Overall = 45% coverage + 20% built for automation + 15% events + 20%
   developer experience, rounded.
 - A part whose checks are all `na` is left out, and the other weights are
   scaled up so they still add up to 100%.

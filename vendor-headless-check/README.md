@@ -41,14 +41,14 @@ every vendor, because math is never done by AI.
 
 6. An MCP server whose tools are not published shows as "unknown", not 0%.
 
-Coverage is half of the overall score. The other half comes from short
+Coverage is 45% of the overall score. The rest comes from short
 yes/partly/no checks, each with a link:
 
 | Part | Weight | Why it matters | What it checks |
 |---|---|---|---|
-| Coverage | 50% | Decides whether each step can be done without logging in at all. | The action list above |
+| Coverage | 45% | Decides whether each step can be done without logging in at all. | The action list above |
 | Built for automation | 20% | Decides whether a robot can run unattended, safely, on real volumes. | Works without a person logging in, scoped access, file uploads, pagination, filters incl. "changed since", published rate limits, custom fields in the same call |
-| Events | 10% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. | Webhooks for the main objects, set up by API, signed, retried |
+| Events | 15% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. | Webhooks for the main objects, set up by API, signed, retried |
 | Developer experience | 20% | Decides how many days it takes to build and how often it breaks. | REST/JSON or GraphQL (not SOAP), downloadable spec, getting-started guide, API keys without a ticket, test environment, examples, error codes, docs an AI can read, public docs |
 
 The weights are fixed in the script. Don't change them to make a vendor look
@@ -97,10 +97,10 @@ For `docs_access` use public = 1, partly_login = 0.5, login = 0. Each part's
 score is the average of its checks' points, skipping empty cells (the
 checks per part are listed in `SKILL.md`, step 4).
 
-**Overall** = 0.5 × coverage + 0.2 × automation + 0.1 × events + 0.2 ×
+**Overall** = 0.45 × coverage + 0.2 × automation + 0.15 × events + 0.2 ×
 developer experience, rounded. If a whole part doesn't apply, drop it and
 divide by the weights that are left (for example without events: divide by
-0.9).
+0.85).
 
 In the coverage sheet, leave rows with `expected` = `none` out of all three
 scores, and rows with `expected` = `api` out of the MCP score.

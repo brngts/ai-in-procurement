@@ -8,9 +8,9 @@
 
 | Part | Score | Weight | Why it matters |
 |---|---|---|---|
-| **Overall** | **64%** | | |
-| Coverage (headless: API or MCP) | 70% | 50% | Decides whether each step can be done without logging in at all. |
-| Events (webhooks) | 38% | 10% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. |
+| **Overall** | **62%** | | |
+| Coverage (headless: API or MCP) | 70% | 45% | Decides whether each step can be done without logging in at all. |
+| Events (webhooks) | 38% | 15% | The vendor tells your systems the moment something happens, instead of your side asking every few hours. |
 | Built for automation | 57% | 20% | Decides whether a robot can run unattended, safely, on real volumes. |
 | Developer experience | 67% | 20% | Decides how many days it takes to build and how often it breaks. |
 
