@@ -1,4 +1,6 @@
 signal,value,source,note
+product_type,Procure-to-pay suite,https://www.example.com/product,
+purpose,"Employees request purchases; procurement approves, orders and pays suppliers",https://www.example.com/product,
 api_auth,oauth_and_api_key,https://docs.example.com/api/auth,
 same_api,unknown,,Not mentioned anywhere in the docs
 mcp,official_remote,https://docs.example.com/mcp,12 tools

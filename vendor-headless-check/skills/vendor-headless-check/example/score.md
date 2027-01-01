@@ -1,3 +1,9 @@
+## What the tool is for
+
+- **Kind of tool:** Procure-to-pay suite ([source](https://www.example.com/product))
+- **What people use it for:** Employees request purchases; procurement approves, orders and pays suppliers ([source](https://www.example.com/product))
+- **Expected on the API only, not on the MCP** (admin and setup work): user: create; user: read; user: update.
+
 ## Score
 
 | Part | Score | Weight | Why it matters |
@@ -13,11 +19,11 @@
 | | Score | Not documented |
 |---|---|---|
 | Through the API | 67% | 4 of 27 actions |
-| Through the MCP server | 30% | 0 of 27 actions |
+| Through the MCP server | 33% | 0 of 24 actions |
 | Best case, if every unknown is a yes | 81% | |
 | Certainty | Low | |
 
-27 actions scored. Yes = 1 point, partly = 0.5, no or unknown = 0. An MCP action whose tools are not published counts as unknown, shown in the last column. Certainty: the unknowns could move the headless score by 11 points; some docs need a login, so they could not be read.
+27 actions scored (27 expected on the API, 24 on the MCP). Yes = 1 point, partly = 0.5, no or unknown = 0. An MCP action whose tools are not published counts as unknown, shown in the last column. Certainty: the unknowns could move the headless score by 11 points; some docs need a login, so they could not be read.
 
 ### Events (webhooks): 38%
 
@@ -64,7 +70,7 @@
 | Invoice | 4 | 75% | 25% | 75% |
 | Contract | 3 | 0% | 33% | 33% |
 | Budget | 2 | 50% | 50% | 50% |
-| User | 3 | 100% | 0% | 100% |
+| User | 3 | 100% | MCP not expected | 100% |
 
 ## Every action
 
@@ -95,9 +101,9 @@
 | Contract | update | ? | [No](https://docs.example.com/mcp#tools) |  |
 | Budget | read | [Yes](https://docs.example.com/api/budgets) | [Yes](https://docs.example.com/mcp#tools) |  |
 | Budget | update | [No](https://docs.example.com/api/budgets) | [No](https://docs.example.com/mcp#tools) | Read-only in the API |
-| User | create | [Yes](https://docs.example.com/api/users#create) | [No](https://docs.example.com/mcp#tools) | Through SCIM |
-| User | read | [Yes](https://docs.example.com/api/users#list) | [No](https://docs.example.com/mcp#tools) |  |
-| User | update | [Yes](https://docs.example.com/api/users#update) | [No](https://docs.example.com/mcp#tools) |  |
+| User | create (API only) | [Yes](https://docs.example.com/api/users#create) | [No](https://docs.example.com/mcp#tools) | Through SCIM |
+| User | read (API only) | [Yes](https://docs.example.com/api/users#list) | [No](https://docs.example.com/mcp#tools) |  |
+| User | update (API only) | [Yes](https://docs.example.com/api/users#update) | [No](https://docs.example.com/mcp#tools) |  |
 
 ## Needs a login today (or not documented)
 
@@ -121,7 +127,7 @@
 
 - Workflow steps that still need someone to log in: purchase request: approve; purchase request: reject; invoice: approve.
 - Workflow steps with no documented way to do them headless: purchase order: send to supplier.
-- The MCP server does much less than the API (30% vs 67%).
+- The MCP server does much less than the API (33% vs 67%).
 - Custom fields need extra API calls after the record is created.
 - Rate limits are not published. Bulk jobs may be cut off without warning.
 

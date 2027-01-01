@@ -1,29 +1,29 @@
-object,action,api,mcp,api_source,mcp_source,note
-Supplier,create,yes,yes,https://docs.example.com/api/suppliers#create,https://docs.example.com/mcp#tools,
-Supplier,read,yes,yes,https://docs.example.com/api/suppliers#list,https://docs.example.com/mcp#tools,
-Supplier,update,yes,no,https://docs.example.com/api/suppliers#update,https://docs.example.com/mcp#tools,MCP tool list has no update_supplier
-Supplier,delete,no,no,https://docs.example.com/api/suppliers,https://docs.example.com/mcp#tools,Archive only in the UI
-Supplier,upload document,partial,no,https://docs.example.com/api/attachments,https://docs.example.com/mcp#tools,PDF only
-Purchase request,create,yes,yes,https://docs.example.com/api/requests#create,https://docs.example.com/mcp#tools,
-Purchase request,read,yes,yes,https://docs.example.com/api/requests#list,https://docs.example.com/mcp#tools,
-Purchase request,update,yes,no,https://docs.example.com/api/requests#update,https://docs.example.com/mcp#tools,
-Purchase request,submit,yes,no,https://docs.example.com/api/requests#submit,https://docs.example.com/mcp#tools,
-Purchase request,approve,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,Approvals only in the UI or the mobile app
-Purchase request,reject,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,
-Purchase order,create,yes,no,https://docs.example.com/api/orders#create,https://docs.example.com/mcp#tools,
-Purchase order,read,yes,yes,https://docs.example.com/api/orders#list,https://docs.example.com/mcp#tools,
-Purchase order,update,partial,no,https://docs.example.com/api/orders#update,https://docs.example.com/mcp#tools,"Only header fields, not lines"
-Purchase order,send to supplier,unknown,no,,https://docs.example.com/mcp#tools,Not in the API reference
-Purchase order,cancel,yes,no,https://docs.example.com/api/orders#cancel,https://docs.example.com/mcp#tools,
-Invoice,create,yes,no,https://docs.example.com/api/invoices#create,https://docs.example.com/mcp#tools,
-Invoice,read,yes,yes,https://docs.example.com/api/invoices#list,https://docs.example.com/mcp#tools,
-Invoice,update,yes,no,https://docs.example.com/api/invoices#update,https://docs.example.com/mcp#tools,
-Invoice,approve,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,
-Contract,create,unknown,no,,https://docs.example.com/mcp#tools,Contracts page needs a customer login
-Contract,read,unknown,yes,,https://docs.example.com/mcp#tools,
-Contract,update,unknown,no,,https://docs.example.com/mcp#tools,
-Budget,read,yes,yes,https://docs.example.com/api/budgets,https://docs.example.com/mcp#tools,
-Budget,update,no,no,https://docs.example.com/api/budgets,https://docs.example.com/mcp#tools,Read-only in the API
-User,create,yes,no,https://docs.example.com/api/users#create,https://docs.example.com/mcp#tools,Through SCIM
-User,read,yes,no,https://docs.example.com/api/users#list,https://docs.example.com/mcp#tools,
-User,update,yes,no,https://docs.example.com/api/users#update,https://docs.example.com/mcp#tools,
+object,action,api,mcp,api_source,mcp_source,note,expected
+Supplier,create,yes,yes,https://docs.example.com/api/suppliers#create,https://docs.example.com/mcp#tools,,both
+Supplier,read,yes,yes,https://docs.example.com/api/suppliers#list,https://docs.example.com/mcp#tools,,both
+Supplier,update,yes,no,https://docs.example.com/api/suppliers#update,https://docs.example.com/mcp#tools,MCP tool list has no update_supplier,both
+Supplier,delete,no,no,https://docs.example.com/api/suppliers,https://docs.example.com/mcp#tools,Archive only in the UI,both
+Supplier,upload document,partial,no,https://docs.example.com/api/attachments,https://docs.example.com/mcp#tools,PDF only,both
+Purchase request,create,yes,yes,https://docs.example.com/api/requests#create,https://docs.example.com/mcp#tools,,both
+Purchase request,read,yes,yes,https://docs.example.com/api/requests#list,https://docs.example.com/mcp#tools,,both
+Purchase request,update,yes,no,https://docs.example.com/api/requests#update,https://docs.example.com/mcp#tools,,both
+Purchase request,submit,yes,no,https://docs.example.com/api/requests#submit,https://docs.example.com/mcp#tools,,both
+Purchase request,approve,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,Approvals only in the UI or the mobile app,both
+Purchase request,reject,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,,both
+Purchase order,create,yes,no,https://docs.example.com/api/orders#create,https://docs.example.com/mcp#tools,,both
+Purchase order,read,yes,yes,https://docs.example.com/api/orders#list,https://docs.example.com/mcp#tools,,both
+Purchase order,update,partial,no,https://docs.example.com/api/orders#update,https://docs.example.com/mcp#tools,"Only header fields, not lines",both
+Purchase order,send to supplier,unknown,no,,https://docs.example.com/mcp#tools,Not in the API reference,both
+Purchase order,cancel,yes,no,https://docs.example.com/api/orders#cancel,https://docs.example.com/mcp#tools,,both
+Invoice,create,yes,no,https://docs.example.com/api/invoices#create,https://docs.example.com/mcp#tools,,both
+Invoice,read,yes,yes,https://docs.example.com/api/invoices#list,https://docs.example.com/mcp#tools,,both
+Invoice,update,yes,no,https://docs.example.com/api/invoices#update,https://docs.example.com/mcp#tools,,both
+Invoice,approve,no,no,https://docs.example.com/api/approvals,https://docs.example.com/mcp#tools,,both
+Contract,create,unknown,no,,https://docs.example.com/mcp#tools,Contracts page needs a customer login,both
+Contract,read,unknown,yes,,https://docs.example.com/mcp#tools,,both
+Contract,update,unknown,no,,https://docs.example.com/mcp#tools,,both
+Budget,read,yes,yes,https://docs.example.com/api/budgets,https://docs.example.com/mcp#tools,,both
+Budget,update,no,no,https://docs.example.com/api/budgets,https://docs.example.com/mcp#tools,Read-only in the API,both
+User,create,yes,no,https://docs.example.com/api/users#create,https://docs.example.com/mcp#tools,Through SCIM,api
+User,read,yes,no,https://docs.example.com/api/users#list,https://docs.example.com/mcp#tools,,api
+User,update,yes,no,https://docs.example.com/api/users#update,https://docs.example.com/mcp#tools,,api

@@ -5,10 +5,14 @@ Usage:
   headless_score.py actions.csv signals.csv [--include-delete] [--out report.md]
 
 actions.csv columns:
-  object,action,api,mcp,api_source,mcp_source,note
+  object,action,api,mcp,api_source,mcp_source,note[,expected]
   api / mcp: yes | partial | no | unknown
+  expected (optional, default both): where the action makes sense for this kind of tool
+    both = API and MCP, api = API only (admin and setup work), mcp = MCP only,
+    none = doesn't belong on either (listed, not scored; say why in note)
 signals.csv columns:
   signal,value,source,note
+  what the tool is for (free text, with a source): product_type, purpose
   platform signals: api_auth, same_api, mcp
   checks for the other parts (yes | partial | no | unknown | na, see SKILL.md):
     events: webhooks, webhook_setup_api, webhook_signed, webhook_retries
@@ -19,8 +23,8 @@ signals.csv columns:
 
 Formula (fixed, the same for every vendor):
   points per action: yes = 1, partial = 0.5, no = 0, unknown = 0
-  API score      = API points / number of scored actions
-  MCP score      = MCP points / number of scored actions
+  API score      = API points / scored actions expected on the API (both or api)
+  MCP score      = MCP points / scored actions expected on the MCP (both or mcp)
   MCP, checked   = MCP points / actions whose MCP answer is documented (unknowns left out)
   Coverage       = headless score: per action the better of API and MCP, summed / scored actions
   Best case      = the same, if every "unknown" turned out to be "yes"
@@ -28,6 +32,8 @@ Formula (fixed, the same for every vendor):
   Each other part = its checks: yes/public = 1, partial/partly_login = 0.5,
                    no/login/unknown = 0, "na" left out; points / checks counted
   Overall score  = 50% coverage + 20% automation + 10% events + 20% developer experience
+                   (a part whose checks are all "na" is left out and the other weights
+                   are scaled up so they still add up to 100%)
   Delete actions are shown but not scored, unless --include-delete.
 """
 import argparse
@@ -42,7 +48,11 @@ SIGNAL_VALUES = {
     "same_api": {"yes", "partial", "no", "unknown"},
     "mcp": {"official_remote", "official_local", "official", "community", "none", "unknown"},
     "docs_access": {"public", "partly_login", "login", "unknown"},
+    "product_type": None,
+    "purpose": None,
 }
+FREE_TEXT = {"product_type", "purpose"}
+EXPECTED = {"both", "api", "mcp", "none"}
 PARTS = {
     "events": {
         "title": "Events (webhooks)",
@@ -128,7 +138,12 @@ def load_actions(path, include_delete):
                 problems.append(f"line {i}: {col} = {row[col]} needs a link in {src}")
         row["action"] = clean(row.get("action"))
         row["object"] = (row.get("object") or "").strip()
-        row["scored"] = include_delete or row["action"] != "delete"
+        row["expected"] = clean(row.get("expected")) or "both"
+        if row["expected"] not in EXPECTED:
+            problems.append(f"line {i}: expected is '{row['expected']}', use both, api, mcp or none")
+        if row["expected"] == "none" and not (row.get("note") or "").strip():
+            problems.append(f"line {i}: expected = none needs a reason in note")
+        row["scored"] = (include_delete or row["action"] != "delete") and row["expected"] != "none"
     if problems:
         sys.exit("Fix actions.csv first:\n  " + "\n  ".join(problems))
     return rows
@@ -144,12 +159,21 @@ def load_signals(path):
         if name not in SIGNAL_VALUES:
             problems.append(f"unknown signal '{name}'")
             continue
-        if value not in SIGNAL_VALUES[name]:
+        if name in FREE_TEXT:
+            value = (row.get("value") or "").strip()
+            if not value or not (row.get("source") or "").strip():
+                problems.append(f"{name} needs a value and a link in source")
+        elif value not in SIGNAL_VALUES[name]:
             problems.append(f"{name} is '{value}', use one of {', '.join(sorted(SIGNAL_VALUES[name]))}")
         if name in ALL_CHECKS and name != "docs_access" and value in ("yes", "partial", "no") and not (row.get("source") or "").strip():
             problems.append(f"{name} = {value} needs a link in source")
+        if name in ALL_CHECKS and value == "na" and not (row.get("note") or "").strip():
+            problems.append(f"{name} = na needs a reason in note (why it can't apply to this kind of tool)")
         signals[name] = {"value": value, "source": (row.get("source") or "").strip(),
                          "note": (row.get("note") or "").strip()}
+    for name in FREE_TEXT:
+        if name not in signals:
+            problems.append(f"{name} is missing: say what the tool is for before scoring it")
     for name in SIGNAL_VALUES:
         signals.setdefault(name, {"value": "unknown", "source": "", "note": "not checked"})
     if problems:
@@ -164,18 +188,22 @@ def pct(part, whole):
 def score(rows, no_mcp=False):
     scored = [r for r in rows if r["scored"]]
     n = len(scored)
-    api = sum(POINTS[r["api"]] for r in scored)
-    mcp = sum(POINTS[r["mcp"]] for r in scored)
+    on_api = [r for r in scored if r.get("expected", "both") in ("both", "api")]
+    on_mcp = [r for r in scored if r.get("expected", "both") in ("both", "mcp")]
+    api = sum(POINTS[r["api"]] for r in on_api)
+    mcp = sum(POINTS[r["mcp"]] for r in on_mcp)
     both = sum(max(POINTS[r["api"]], POINTS[r["mcp"]]) for r in scored)
-    best = sum(max(1.0 if r["api"] == "unknown" else POINTS[r["api"]],
-                   1.0 if r["mcp"] == "unknown" and not no_mcp else POINTS[r["mcp"]]) for r in scored)
-    mcp_known = [r for r in scored if r["mcp"] != "unknown"]
+    best = sum(max(1.0 if r["api"] == "unknown" and r in on_api else POINTS[r["api"]],
+                   1.0 if r["mcp"] == "unknown" and r in on_mcp and not no_mcp else POINTS[r["mcp"]])
+               for r in scored)
+    mcp_known = [r for r in on_mcp if r["mcp"] != "unknown"]
     return {
-        "n": n, "api": pct(api, n), "mcp": pct(mcp, n), "headless": pct(both, n),
+        "n": n, "n_api": len(on_api), "n_mcp": len(on_mcp),
+        "api": pct(api, len(on_api)), "mcp": pct(mcp, len(on_mcp)), "headless": pct(both, n),
         "best": pct(best, n), "mcp_known_n": len(mcp_known),
         "mcp_checked": pct(sum(POINTS[r["mcp"]] for r in mcp_known), len(mcp_known)),
-        "api_unknown": sum(r["api"] == "unknown" for r in scored),
-        "mcp_unknown": sum(r["mcp"] == "unknown" for r in scored),
+        "api_unknown": sum(r["api"] == "unknown" for r in on_api),
+        "mcp_unknown": sum(r["mcp"] == "unknown" for r in on_mcp),
     }
 
 
@@ -185,10 +213,21 @@ def part_score(signals, part):
     return pct(sum(counted), len(counted)), len(counted)
 
 
+def weights(signals):
+    """Weights per part. A part whose checks are all 'na' drops out; the rest scale up."""
+    active = {p: info["weight"] for p, info in PARTS.items() if part_score(signals, p)[1]}
+    total = WEIGHT_COVERAGE + sum(active.values())
+    out = {"coverage": WEIGHT_COVERAGE / total}
+    out.update({p: w / total for p, w in active.items()})
+    return out
+
+
 def overall(s, signals):
-    total = WEIGHT_COVERAGE * s["headless"]
+    w = weights(signals)
+    total = w["coverage"] * s["headless"]
     for part in PARTS:
-        total += PARTS[part]["weight"] * part_score(signals, part)[0]
+        if part in w:
+            total += w[part] * part_score(signals, part)[0]
     return round(total)
 
 
@@ -220,15 +259,17 @@ def red_flags(rows, s, signals):
     scored = [r for r in rows if r["scored"]]
     writes = [r for r in scored if is_write(r)]
     mcp_value = signals["mcp"]["value"]
-    mcp_unknown = sum(r["mcp"] == "unknown" for r in scored)
-    mcp_mostly_known = mcp_unknown <= 0.25 * len(scored)
+    mcp_rows = [r for r in scored if r["expected"] in ("both", "mcp")]
+    mcp_writes = [r for r in mcp_rows if is_write(r)]
+    mcp_unknown = sum(r["mcp"] == "unknown" for r in mcp_rows)
+    mcp_mostly_known = mcp_unknown <= 0.25 * len(mcp_rows)
     if mcp_value == "none":
         flags.append("No MCP server. Your AI tool can't connect to it directly.")
-    elif mcp_value != "unknown" and scored and all(r["mcp"] == "no" for r in scored):
+    elif mcp_value != "unknown" and mcp_rows and all(r["mcp"] == "no" for r in mcp_rows):
         flags.append("The MCP server can't do any of the listed actions. It is probably search or help docs only.")
-    elif mcp_value != "unknown" and writes and all(r["mcp"] == "no" for r in writes):
+    elif mcp_value != "unknown" and mcp_writes and all(r["mcp"] == "no" for r in mcp_writes):
         flags.append("Read-only MCP: it can look things up but can't create, change or approve anything.")
-    if mcp_value.startswith("official") and mcp_unknown > 0.5 * len(scored):
+    if mcp_value.startswith("official") and mcp_unknown > 0.5 * len(mcp_rows):
         flags.append("The MCP server's tools are not published. Ask for the full tool list before you rely on it.")
     if mcp_value == "community":
         flags.append("The only MCP server is a community one. Nobody at the vendor maintains it.")
@@ -283,7 +324,7 @@ def link(value, url):
 def report(rows, signals, s):
     level, reasons = certainty(s, signals)
     total = overall(s, signals)
-    mcp_unknown_cell = f"{s['mcp_unknown']} of {s['n']} actions"
+    mcp_unknown_cell = f"{s['mcp_unknown']} of {s['n_mcp']} actions"
     if signals["mcp"]["value"] == "none":
         mcp_cell, mcp_unknown_cell = "No MCP server", ""
     elif s["mcp_unknown"] == 0:
@@ -293,30 +334,51 @@ def report(rows, signals, s):
                     "with a documented answer)")
     else:
         mcp_cell = "Unknown (the tools are not published, so no action could be checked)"
+    w = weights(signals)
     out = []
+    out.append("## What the tool is for\n")
+    for key, label in (("product_type", "Kind of tool"), ("purpose", "What people use it for")):
+        sig = signals[key]
+        src = f" ([source]({sig['source']}))" if sig["source"] else ""
+        out.append(f"- **{label}:** {sig['value']}{src}")
+    api_only = [f"{r['object'].lower()}: {r['action']}" for r in rows if r["scored"] and r["expected"] == "api"]
+    not_fit = [f"{r['object'].lower()}: {r['action']} ({(r.get('note') or '').strip()})" for r in rows
+               if r["expected"] == "none"]
+    if api_only:
+        out.append("- **Expected on the API only, not on the MCP** (admin and setup work): " + "; ".join(api_only) + ".")
+    if not_fit:
+        out.append("- **Listed but not scored, because it doesn't fit this kind of tool:** " + "; ".join(not_fit) + ".")
+    out.append("")
     out.append("## Score\n")
     out.append("| Part | Score | Weight | Why it matters |")
     out.append("|---|---|---|---|")
     out.append(f"| **Overall** | **{total}%** | | |")
-    out.append(f"| Coverage (headless: API or MCP) | {s['headless']}% | {round(WEIGHT_COVERAGE*100)}% | {COVERAGE_WHY} |")
+    out.append(f"| Coverage (headless: API or MCP) | {s['headless']}% | {round(w['coverage']*100)}% | {COVERAGE_WHY} |")
     for part, info in PARTS.items():
         sc, n = part_score(signals, part)
-        out.append(f"| {info['title']} | {sc}% | {round(info['weight']*100)}% | {info['why']} |")
+        if part in w:
+            out.append(f"| {info['title']} | {sc}% | {round(w[part]*100)}% | {info['why']} |")
+        else:
+            out.append(f"| {info['title']} | Does not apply | 0% | {info['why']} |")
+    if len(w) < len(PARTS) + 1:
+        out.append("")
+        out.append("A part that doesn't fit this kind of tool is left out. The other weights are scaled up so they still add up to 100%.")
     out.append("")
     out.append("### Coverage in detail\n")
     out.append("| | Score | Not documented |")
     out.append("|---|---|---|")
-    out.append(f"| Through the API | {s['api']}% | {s['api_unknown']} of {s['n']} actions |")
+    out.append(f"| Through the API | {s['api']}% | {s['api_unknown']} of {s['n_api']} actions |")
     out.append(f"| Through the MCP server | {mcp_cell} | {mcp_unknown_cell} |")
     out.append(f"| Best case, if every unknown is a yes | {s['best']}% | |")
     out.append(f"| Certainty | {level} | |")
     out.append("")
-    out.append(f"{s['n']} actions scored. Yes = 1 point, partly = 0.5, no or unknown = 0. "
+    out.append(f"{s['n']} actions scored ({s['n_api']} expected on the API, {s['n_mcp']} on the MCP). "
+               "Yes = 1 point, partly = 0.5, no or unknown = 0. "
                "An MCP action whose tools are not published counts as unknown, shown in the last column. "
                "Certainty: " + "; ".join(reasons) + ".\n")
     for part, info in PARTS.items():
         sc, n = part_score(signals, part)
-        out.append(f"### {info['title']}: {sc}%\n")
+        out.append(f"### {info['title']}: {sc}%\n" if n else f"### {info['title']}: does not apply\n")
         out.append("| Check | Finding | Source |")
         out.append("|---|---|---|")
         for key, label in info["checks"].items():
@@ -338,14 +400,25 @@ def report(rows, signals, s):
         if not sub:
             continue
         sc = score([dict(r) for r in sub])
-        out.append(f"| {obj} | {sc['n']} | {sc['api']}% | {sc['mcp']}% | {sc['headless']}% |")
+        api_c = f"{sc['api']}%" if sc["n_api"] else "API not expected"
+        mcp_c = f"{sc['mcp']}%" if sc["n_mcp"] else "MCP not expected"
+        out.append(f"| {obj} | {sc['n']} | {api_c} | {mcp_c} | {sc['headless']}% |")
     out.append("")
 
     out.append("## Every action\n")
     out.append("| Object | Action | API | MCP | Note |")
     out.append("|---|---|---|---|---|")
     for r in rows:
-        action = r["action"] if r["scored"] else f"{r['action']} (not scored)"
+        if r["expected"] == "none":
+            action = f"{r['action']} (doesn't fit, not scored)"
+        elif not r["scored"]:
+            action = f"{r['action']} (not scored)"
+        elif r["expected"] == "api":
+            action = f"{r['action']} (API only)"
+        elif r["expected"] == "mcp":
+            action = f"{r['action']} (MCP only)"
+        else:
+            action = r["action"]
         out.append(f"| {r['object']} | {action} | {link(r['api'], r.get('api_source') or '')} | "
                    f"{link(r['mcp'], r.get('mcp_source') or '')} | {(r.get('note') or '').strip()} |")
     out.append("")

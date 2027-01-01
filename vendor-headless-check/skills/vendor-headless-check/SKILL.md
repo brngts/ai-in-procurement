@@ -25,6 +25,32 @@ same for every vendor.
 Ask for 1 only. Don't ask for logins, API keys or contracts. Work from public
 documentation.
 
+## Step 0: Find out what the tool is for
+
+Before listing anything, research what kind of tool it is and what people
+use it for: the vendor's homepage and product overview. Write both into
+`signals.csv` as `product_type` and `purpose`, with the link. Examples: "Procure-to-pay suite: employees request,
+procurement orders, AP pays" or "Workflow automation platform: teams build
+the automations themselves".
+
+This decides what makes sense to expect, before you look at the API or the
+MCP tool list:
+
+- **Which actions belong on the MCP.** An MCP serves an AI assistant doing the
+  daily work. Admin and setup work (users, members, groups, API keys,
+  credentials, billing, rate limits, org settings, org-wide plugins and
+  connectors) belongs on the API only: mark it `expected` = `api`.
+- **Which actions don't fit at all.** Rare. Mark `expected` = `none` with the
+  reason, for example "start a chat" in an AI assistant's admin API, because
+  chatting by API is a separate developer product.
+- **Which checks can't apply.** Rare too. A check is `na` only when the kind of
+  tool makes it meaningless, with the reason in `note`. Example: platform
+  webhooks for a workflow automation platform, because events are triggers
+  inside the workflows you build there.
+
+Decide these from the kind of tool, the same way for every vendor of that
+kind, and before you know the answers. Never use them to lift a score.
+
 ## Step 1: Find the sources
 
 Search the web and open these pages. Write down each URL and whether you could
@@ -63,8 +89,9 @@ already do, and the score would always look good.
 
 ## Step 3: Check each action in the API and in the MCP server
 
-For every action set `api` and `mcp` to one of these, and put the link to the
-exact docs page in `api_source` or `mcp_source`:
+For every action set `expected` from step 0 (`both` if you leave it empty,
+`api`, `mcp` or `none`). Then set `api` and `mcp` to one of these, and put the
+link to the exact docs page in `api_source` or `mcp_source`:
 
 | Value | Use it when |
 |---|---|
@@ -92,6 +119,8 @@ Signals (shown in the report, not scored):
 
 | signal | values |
 |---|---|
+| `product_type` | Free text from step 0, with a link |
+| `purpose` | Free text from step 0, with a link |
 | `api_auth` | `oauth`, `api_key`, `oauth_and_api_key`, `user_login`, `none`, `unknown` |
 | `same_api` | `yes` if the vendor says its own product runs on the public API, `partial`, `no`, `unknown` |
 | `mcp` | `official_remote`, `official_local`, `official` (hosting not stated), `community`, `none`, `unknown` |
@@ -155,6 +184,7 @@ spreadsheet formula in this plugin's `README.md`.
 Use exactly this order. Plain words, short sentences, no jargon without a
 one-line explanation.
 
+0. **What the tool is for:** the script's first section, unchanged.
 1. **One line:** "[Vendor] scores X% overall. About Y% of the work can be
    run headless (API A%, MCP B%), certainty [level]." Then one sentence on
    what that means for a buyer, naming the weakest part.
@@ -212,15 +242,18 @@ Thanks, [name]
 actions.csv (one row per action; quote a note that contains a comma):
 
 ```text
-object,action,api,mcp,api_source,mcp_source,note
-Supplier,create,yes,yes,https://docs.example.com/api/suppliers#create,https://docs.example.com/mcp#tools,
-Purchase order,update,partial,no,https://docs.example.com/api/orders#update,https://docs.example.com/mcp#tools,"Only header fields, not lines"
+object,action,api,mcp,api_source,mcp_source,note,expected
+Supplier,create,yes,yes,https://docs.example.com/api/suppliers#create,https://docs.example.com/mcp#tools,,both
+Purchase order,update,partial,no,https://docs.example.com/api/orders#update,https://docs.example.com/mcp#tools,"Only header fields, not lines",both
+User,create,yes,no,https://docs.example.com/api/users#create,https://docs.example.com/mcp#tools,Through SCIM,api
 ```
 
 signals.csv:
 
 ```text
 signal,value,source,note
+product_type,Procure-to-pay suite,https://www.example.com/product,
+purpose,"Employees request purchases; procurement approves, orders and pays",https://www.example.com/product,
 api_auth,oauth_and_api_key,https://docs.example.com/api/auth,
 same_api,unknown,,Not mentioned in the docs
 mcp,official_remote,https://docs.example.com/mcp,12 tools
@@ -241,8 +274,9 @@ finished `report.md`.
 Coverage:
 
 - Each action: `yes` = 1 point, `partial` = 0.5, `no` and `unknown` = 0.
-- API score = API points / actions scored.
-- MCP score = MCP points / actions scored. The report also shows the MCP
+- API score = API points / actions expected on the API (`both` or `api`).
+- MCP score = MCP points / actions expected on the MCP (`both` or `mcp`).
+- Actions with `expected` = `none` are listed but not scored. The report also shows the MCP
   score over only the actions with a documented MCP answer. If no MCP answer
   is documented, the MCP shows as "unknown", not 0%.
 - Headless (coverage) = for each action the better of API and MCP, added up,
@@ -261,6 +295,8 @@ Parts and overall:
   its checks.
 - Overall = 50% coverage + 20% built for automation + 10% events + 20%
   developer experience, rounded.
+- A part whose checks are all `na` is left out, and the other weights are
+  scaled up so they still add up to 100%.
 - The weights are fixed. Never change them for one vendor.
 
 ## Rules

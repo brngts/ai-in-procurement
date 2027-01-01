@@ -4,9 +4,16 @@
 > example.com. It shows what the skill's report looks like.
 
 **Tidemark scores 64% overall. About 70% of the work can be run headless
-(API 67%, MCP 30%), certainty low.** Most daily work can be done through the
-API, but approvals still need someone to log in, the MCP server does less
-than half of what the API can, and webhooks are the weakest part (38%).
+(API 67%, MCP 33%), certainty low.** Most daily work can be done through the
+API, but approvals still need someone to log in, the MCP server does a third of what the API can, and webhooks are the weakest part (38%).
+
+## What the tool is for
+
+- **Kind of tool:** Procure-to-pay suite.
+- **What people use it for:** employees request purchases; procurement
+  approves, orders and pays suppliers.
+- **Expected on the API only, not on the MCP:** creating, reading and updating
+  users. That is admin work, not something an AI assistant needs day to day.
 
 ## Score
 
@@ -21,7 +28,7 @@ than half of what the API can, and webhooks are the weakest part (38%).
 | Coverage in detail | Score | Not documented |
 |---|---|---|
 | Through the API | 67% | 4 of 27 actions |
-| Through the MCP server | 30% | 0 of 27 actions |
+| Through the MCP server | 33% | 0 of 24 actions |
 | Best case, if every unknown is a yes | 81% | |
 | Certainty | Low | |
 
@@ -61,7 +68,7 @@ unknowns could move the coverage score by 11 points.
 
 - Approvals need a login. That is the step you most want an agent or a
   Slack message to handle.
-- The MCP server does much less than the API (30% vs 67%): it has no update,
+- The MCP server does much less than the API (33% vs 67%): it has no update,
   approve or send tools.
 - Webhooks cover invoices and purchase orders only, not suppliers or requests.
 - Custom fields need extra API calls after the record is created.

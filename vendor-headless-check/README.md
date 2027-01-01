@@ -23,18 +23,23 @@ Having an MCP server is not enough. What counts is what it can actually do.
 The AI does the research. A small script does the math, the same way for
 every vendor, because math is never done by AI.
 
-1. The AI lists the 5 to 8 main business objects of the product (supplier,
+1. The AI first finds out what kind of tool it is and what people use it
+   for. That decides what to expect: admin and setup work (users, API keys,
+   billing, settings) belongs on the API only, not on the MCP, and a check
+   that can't apply to this kind of tool (say, platform webhooks for an
+   automation platform) is left out, with the reason written down.
+2. The AI lists the 5 to 8 main business objects of the product (supplier,
    purchase order, invoice...) and what people do with them in the interface:
    create, read, update, delete, and workflow steps such as approve or send.
-2. For every action it checks the API docs and the MCP tool list: `yes`,
+3. For every action it checks the API docs and the MCP tool list: `yes`,
    `partial`, `no` or `unknown`, each with a link to the docs page.
-3. `scripts/headless_score.py` scores it: yes = 1 point, partial = 0.5,
+4. `scripts/headless_score.py` scores it: yes = 1 point, partial = 0.5,
    no or unknown = 0. Headless = for each action the better of API and MCP.
    Delete is shown but not scored.
-4. "Not documented" is not "not possible". The report shows both, a best
+5. "Not documented" is not "not possible". The report shows both, a best
    case (if every unknown were a yes) and a certainty level.
 
-5. An MCP server whose tools are not published shows as "unknown", not 0%.
+6. An MCP server whose tools are not published shows as "unknown", not 0%.
 
 Coverage is half of the overall score. The other half comes from short
 yes/partly/no checks, each with a link:
@@ -93,7 +98,12 @@ score is the average of its checks' points, skipping empty cells (the
 checks per part are listed in `SKILL.md`, step 4).
 
 **Overall** = 0.5 × coverage + 0.2 × automation + 0.1 × events + 0.2 ×
-developer experience, rounded.
+developer experience, rounded. If a whole part doesn't apply, drop it and
+divide by the weights that are left (for example without events: divide by
+0.9).
+
+In the coverage sheet, leave rows with `expected` = `none` out of all three
+scores, and rows with `expected` = `api` out of the MCP score.
 
 ## Good to know
 
