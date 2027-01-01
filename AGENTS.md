@@ -7,15 +7,16 @@ guide.
 ## How to guide
 
 1. **Say in two or three sentences what the kit is.** A team interview skill,
-   an example context repo, a supplier onboarding agent for n8n, and a short
-   plan for the first week. Details are in `README.md`.
+   an example context repo, a supplier onboarding agent for n8n, a vendor
+   headless check, and a short plan for the first week. Details are in `README.md`.
 2. **Ask two questions, one at a time:**
    - Which AI tool do they use? Claude (web, desktop or mobile app), Claude
      Code, GitHub Copilot (VS Code, the CLI or github.com), ChatGPT, Gemini or
      something else. Do they know their plan (for example Free, Pro, Team,
      Enterprise)?
    - What do they want first? (a) run the team interview, (b) build their own
-     context repo, (c) rebuild the n8n demo agent, or (d) the week plan.
+     context repo, (c) rebuild the n8n demo agent, (d) the week plan, or
+     (e) check how headless one of their vendors is.
      If they don't know, suggest (a): it's the fastest win.
 3. **Give one step at a time.** Wait until they say it worked before the
    next one. Use the exact menu names and commands from `README.md`, section
@@ -44,6 +45,12 @@ guide.
   They need an n8n account (cloud or self-hosted) and an API key for an AI
   model.
 - **(d) Week plan:** `talk-extras/next-week.md`.
+- **(e) Vendor headless check:** install `vendor-headless-check/skills/vendor-headless-check`
+  (see `vendor-headless-check/README.md`), then in a new chat: "How headless
+  is [vendor]?" If you can browse and run code yourself, you can also follow
+  its `SKILL.md` directly. It needs code execution for the score; without it,
+  use the spreadsheet formula in that README. Never work out the percentage
+  in your head.
 
 ## If you can't read the whole repo
 

@@ -31,6 +31,7 @@ green **Code** button, then **Download ZIP**. Unzip it, open a new chat, upload
 | [`team-interview/`](team-interview/) | A skill that interviews one team member for about 40 minutes (voice works best) and writes one long Markdown file of how they work. Plus a guide and a prompt that turns everyone's files into one structure. | Get what your team knows out of people's heads in one week. |
 | [`procurement-context/`](procurement-context/) | An example **context repo** for a fictional company, Brightwater Group: a short `CLAUDE.md`, policies, playbooks, Mermaid diagrams, references, lessons learned, six skills and an interactive HTML RFP example. It also works as a Claude plugin. | See what good context looks like, then build your own. |
 | [`supplier-onboarding-agent/`](supplier-onboarding-agent/) | The n8n demo: an agent with a skill and two sub-workflows that checks a new supplier (live EU VAT check, duplicates, risk tier, approver) and creates it only after a person approves. Importable workflows and step-by-step build notes. | See "the agent decides what, the workflow decides how, you decide whether" working. |
+| [`vendor-headless-check/`](vendor-headless-check/) | A skill that researches a vendor's public docs and scores how much of the platform you can run without logging in, through its API and its MCP server. A script does the math. Includes a made-up example report. | Know before you buy or renew whether your AI can actually work with the tool. |
 | [`talk-extras/`](talk-extras/) | The week plan, the vendor questions and the message to your vendor's customer success manager, and a sample `design.md`. | Start on Monday. |
 
 ## The ideas in one minute
@@ -58,7 +59,8 @@ green **Code** button, then **Download ZIP**. Unzip it, open a new chat, upload
   agent can fill in a portal, and a person presses Submit.
 - **Ask vendors for headless.** Can you do every action without logging in?
   Full API (create, read, update, delete), the same API they use themselves,
-  a real MCP server, webhooks. See `talk-extras/vendor-questions.md`.
+  a real MCP server, webhooks. See `talk-extras/vendor-questions.md`, or let
+  the `vendor-headless-check` skill score a vendor for you.
 
 ## Install it in your tool
 
@@ -71,8 +73,9 @@ Add the whole kit as a plugin marketplace (no download needed):
 
 1. Go to **Customize > Plugins** ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)).
 2. Click **Add > Add marketplace** and enter `brngts/ai-in-procurement`.
-3. Add the plugin you want: **team-process-interview** (the interview) and/or
-   **procurement-context** (the example context and its skills).
+3. Add the plugin you want: **team-process-interview** (the interview),
+   **procurement-context** (the example context and its skills) and/or
+   **vendor-headless-check** (scores a vendor's API and MCP).
 4. Skills need **code execution and file creation** turned on in your settings.
 5. New chat: "Start my process interview."
 
@@ -87,6 +90,7 @@ the folder `team-interview/skills/team-process-interview` and upload it under
 /plugin marketplace add brngts/ai-in-procurement
 /plugin install team-process-interview@ai-in-procurement
 /plugin install procurement-context@ai-in-procurement
+/plugin install vendor-headless-check@ai-in-procurement
 ```
 
 Or from your shell: `claude plugin install team-process-interview --marketplace brngts/ai-in-procurement`.
@@ -109,6 +113,10 @@ personally. Two ways to get the interview skill there:
 
 Then in Copilot Chat (agent mode): "Start my process interview."
 
+The headless check works the same way: `gh skill install brngts/ai-in-procurement vendor-headless-check`,
+or copy `vendor-headless-check/skills/vendor-headless-check` into `.github/skills/`.
+Then: "How headless is [vendor]?"
+
 For the context repo: Copilot reads `AGENTS.md` (or
 `.github/copilot-instructions.md`) in the root of the repository you open. The
 example has an `AGENTS.md` that points to its `CLAUDE.md`. Docs:
@@ -127,7 +135,7 @@ Markdown file at the end.
 | Day | Do this |
 |---|---|
 | Monday | Find your builder: the most technical person in your own team. Ask IT which AI tool and which connections (MCP) you may use. |
-| Tuesday | Sort your tools: has an MCP, read-only, nothing. Message the vendors in the last group. |
+| Tuesday | Sort your tools: has an MCP, read-only, nothing. Run the headless check on the ones that matter most. Message the vendors with gaps. |
 | Wednesday | Everyone runs the 40-minute interview. |
 | Thursday | Combine the files into one structure with Claude. Put it in GitHub or GitLab. |
 | Friday | Rebuild one report or deck as an HTML page. Show the team. |
