@@ -3,7 +3,7 @@
   "owner": {
     "name": "Procurement that builds (starter kit)"
   },
-  "description": "Starter kit from the talk 'Procurement that builds': a team interview skill and an example procurement context repo.",
+  "description": "Starter kit from the talk 'Procurement that builds': a team interview skill, an example procurement context repo and a vendor headless check.",
   "plugins": [
     {
       "name": "team-process-interview",
@@ -14,6 +14,11 @@
       "name": "procurement-context",
       "source": "./procurement-context",
       "description": "Example procurement context repo (fictional Brightwater Group): policies, playbooks, diagrams and six skills."
+    },
+    {
+      "name": "vendor-headless-check",
+      "source": "./vendor-headless-check",
+      "description": "Scores how much of a vendor's platform you can run without logging in, through its API and its MCP server, from the public docs."
     }
   ]
 }

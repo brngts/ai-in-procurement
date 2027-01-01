@@ -29,7 +29,10 @@ your customer success manager:
 > in all the time. Is an MCP server on your roadmap, and when?
 
 Red flag: they have no plans. The full list of questions is in
-[`vendor-questions.md`](vendor-questions.md).
+[`vendor-questions.md`](vendor-questions.md). To see what a vendor's API and
+MCP can actually do, run the
+[`vendor-headless-check`](../vendor-headless-check/) skill: it gives a score
+and writes that message for you.
 
 ## Wednesday: everyone talks to Claude
 

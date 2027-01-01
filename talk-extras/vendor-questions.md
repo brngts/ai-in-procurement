@@ -48,6 +48,13 @@ With a webhook, their tool tells yours when a contract is signed and your
 workflow runs in seconds. Without it, your side has to check every few hours
 and is always late. Ask for events on every business object, with retries.
 
+## Let a skill check it for you
+
+The `vendor-headless-check` skill in this kit reads a vendor's public docs and
+scores how much you can do without logging in: API and MCP separately, with a
+link for every finding, what it couldn't check, and a message to your customer
+success manager about the gaps. See [`../vendor-headless-check/`](../vendor-headless-check/).
+
 ## Keep a list
 
 Note every gap you find per vendor (what's missing, who you raised it with,
