@@ -26,7 +26,7 @@ can email the file or drop it into a shared folder as it is.
 - **Customer records growth**, **contract length** and **cap on yearly price
   increase** change every chart at once.
 - Hover over a bar, a line or a total for the numbers behind it.
-- Press **M** to see what each supplier charges and how its total adds up.
+- Press **M** (or the **Terms and math** button) to see what each supplier charges and how its total adds up.
   **Show formulas** there has the full math and the worked checks. **Back to
   comparison**, **Esc** or **M** takes you back.
 - **R** replays the animation. **D** switches between dark and light.

@@ -23,14 +23,14 @@ h1,h2,h3{font-weight:500;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}
 .cap.pk{background:var(--pink);color:#191919}
 .kicker{position:absolute;left:96px;top:96px}
 .sym{position:absolute;right:96px;top:100px;height:40px;width:100px}.sym svg{width:100%;height:100%;display:block}
-.title{position:absolute;left:96px;top:176px;width:1300px}
+.title{position:absolute;left:96px;top:96px;width:1100px}
 .st{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}.st.on{opacity:1;transform:none}
 .chip{display:inline-block;width:18px;height:18px;border-radius:5px;flex:none;vertical-align:-1px}
-#legend{position:absolute;right:240px;top:108px;display:flex;gap:32px}
+#legend{position:absolute;right:96px;top:112px;display:flex;gap:32px}
 #legend span{display:flex;align-items:center;gap:10px;font-size:20px;line-height:24px;font-weight:500}
 #legend em{font-style:normal;font-weight:400;color:var(--t2)}
 /* controls: no boxes, a hairline on top */
-#controls{position:absolute;left:96px;right:96px;top:280px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px}
+#controls{position:absolute;left:96px;right:96px;top:232px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px}
 .ctl{border-top:2px solid var(--grid);padding-top:16px;height:112px}
 .val{font-size:40px;line-height:42px;font-weight:500;letter-spacing:-.01em}
 #hc{margin-top:12px;display:flex;gap:20px}
@@ -47,7 +47,7 @@ input[type=range]:focus-visible{box-shadow:0 0 0 3px var(--pink)}
 .seg button{font:inherit;font-size:20px;line-height:24px;padding:10px 20px;border-radius:400px;border:0;background:var(--bg2);color:var(--t1);cursor:pointer;transition:background .2s}
 .seg button:hover{background:var(--bg3)}.seg button.on{background:var(--pink);color:#191919;font-weight:500}
 /* charts */
-.chart{position:absolute;top:440px;width:544px}
+.chart{position:absolute;top:412px;width:544px}
 .chart p{height:48px;margin-top:6px}
 .chart svg{display:block;margin-top:8px;overflow:visible}
 svg text{font-family:var(--sans)}
@@ -77,8 +77,8 @@ table.chk td:first-child,table.chk th:first-child{text-align:left}
 aside.notes{display:none}
 
 /* totals rows */
-#rows{position:relative;height:360px;margin-top:8px}
-.row{position:absolute;left:0;right:0;height:112px;transition:transform .6s var(--ease)}
+#rows{position:relative;height:440px;margin-top:20px}
+.row{position:absolute;left:0;right:0;height:120px;transition:transform .6s var(--ease)}
 .row .in{height:100%;padding:14px 20px;border-radius:24px;transition:transform .25s var(--ease),background .3s,box-shadow .3s,opacity .25s;cursor:default}
 .row.first .in{background:var(--bg2);box-shadow:0 0 0 3px var(--pink)}
 .row.hov .in{transform:scale(1.03);background:var(--bg2)}
@@ -87,7 +87,7 @@ aside.notes{display:none}
 .row .nm{font-size:22px;line-height:28px;font-weight:500}
 .row .cheap{margin-left:auto;font-family:var(--mono);text-transform:uppercase;font-size:13px;letter-spacing:.02em;padding:4px 10px;border-radius:400px;background:var(--pink);color:#191919;opacity:0;transition:opacity .3s}
 .row.first .cheap{opacity:1}
-.row .tot{font-size:40px;line-height:44px;font-weight:500;letter-spacing:-.01em;margin-top:2px}
+.row .tot{font-size:48px;line-height:56px;font-weight:500;letter-spacing:-.01em;margin-top:2px}
 .row .dif{font-size:16px;color:var(--t2);margin-left:12px;font-weight:400;letter-spacing:0}
 .row .mini{display:flex;gap:2px;height:6px;margin-top:8px}
 .row .mini i{display:block;height:100%;border-radius:2px}
@@ -115,14 +115,14 @@ html[data-theme="light"] #tip{background:#FFFFFF;box-shadow:0 12px 32px rgba(25,
 .mfoot{position:absolute;left:96px;right:96px;bottom:64px;display:flex;justify-content:space-between;align-items:center}
 .mfoot .key{font-size:16px;padding:12px 22px}
 #mSimple .mcol{display:flex;flex-direction:column}#mSimple .msum{margin-top:auto}#mSimple .mcol{min-height:520px}
+
+.chart h3{margin-bottom:12px}.row .dif,.row .mini{display:none}.row .in{padding:18px 24px}
+[hidden]{display:none!important}
+.foot .m14{color:var(--t2)}
 </style></head><body>
 <div id="viewport"><div id="stage">
   <div class="dots"></div>
-  <div class="kicker caps st">
-    <span class="dt"></span><span class="cap pk">Apps, not PDFs</span><span class="dt"></span><span class="cap">3 CRM proposals</span><span class="dt"></span>
-  </div>
-  <div class="sym st"><svg width="240" height="96" viewBox="0 0 240 96" fill="none" xmlns="http://www.w3.org/2000/svg"> <g clip-path="url(#clip0_589_82)"> <path d="M48 96C52.5 96 54 94.5 54 90V78C54 60 60 54 78 54H90C108 54 114 60 114 78V90C114 94.5 115.5 96 120 96C124.5 96 126 94.5 126 90V78C126 60 132 54 150 54H162C180 54 186 60 186 78V90C186 94.5 187.5 96 192 96C196.5 96 198 94.5 198 90V78C198 60 204 54 222 54H234C238.5 54 240 52.5 240 48C240 43.5 238.5 42 234 42H222C204 42 198 36 198 18V6C198 1.5 196.5 0 192 0C187.5 0 186 1.5 186 6V18C186 36 180 42 162 42H150C132 42 126 36 126 18V6C126 1.5 124.5 0 120 0C115.5 0 114 1.5 114 6V18C114 36 108 42 90 42H78C60 42 54 36 54 18V6C54 1.5 52.5 0 48 0C43.5 0 42 1.5 42 6V18C42 36 36 42 18 42H6C1.5 42 0 43.5 0 48C0 52.5 1.5 54 6 54H18C36 54 42 60 42 78V90C42 94.5 43.5 96 48 96Z" fill="#FF91AC"/> </g> <defs> <clipPath id="clip0_589_82"> <rect width="240" height="96" fill="white"/> </clipPath> </defs> </svg> </div>
-  <h1 class="title h56 st">Compare the whole contract, not the first invoice.</h1>
+  <h1 class="title h56 st">Compare the whole contract.</h1>
   <div id="legend" class="st"></div>
 
   <div id="controls">
@@ -144,15 +144,16 @@ html[data-theme="light"] #tip{background:#FFFFFF;box-shadow:0 12px 32px rgba(25,
     </div>
   </div>
 
-  <div class="chart st" style="left:96px"><h3 class="h28">Cost per year</h3><p class="b18 sec" id="f1"></p><svg id="c1" width="544" height="352" viewBox="0 0 544 352"></svg></div>
-  <div class="chart st" style="left:688px"><h3 class="h28">Running total</h3><p class="b18 sec" id="f2"></p><svg id="c2" width="544" height="352" viewBox="0 0 544 352"></svg></div>
-  <div class="chart st" style="left:1280px"><h3 class="h28" id="t3">Total cost</h3><p class="b18 sec" id="f3"></p><div id="rows"></div></div>
+  <div class="chart st" style="left:96px"><h3 class="h28">Cost per year</h3><p class="b18 sec" id="f1" hidden></p><svg id="c1" width="544" height="440" viewBox="0 0 544 440"></svg></div>
+  <div class="chart st" style="left:688px"><h3 class="h28">Running total</h3><p class="b18 sec" id="f2" hidden></p><svg id="c2" width="544" height="440" viewBox="0 0 544 440"></svg></div>
+  <div class="chart st" style="left:1280px"><h3 class="h28" id="t3">Total cost</h3><p class="b18 sec" id="f3" hidden></p><div id="rows"></div></div>
   <div id="tip"></div>
 
-  <p class="take b24 st" id="take"></p>
+  <p class="take b24" id="take" hidden></p>
   <div class="foot st">
-    <p class="b18">Fictional suppliers, prices and headcount. AI reads the proposals into one rate table. Plain code does every sum.</p>
-    <div class="keys"><button class="key" id="kM">M · Terms and math</button><button class="key" id="kR">R · Replay</button><button class="key" id="kD">D · Theme</button></div>
+    <p class="m14">Fictional suppliers, prices and headcount</p>
+    <div class="keys"><button class="key" id="kM">Terms and math</button><button class="key" id="kR" hidden>R · Replay</button><button class="key" id="kD" hidden>D · Theme</button></div>
+  </div>
   </div>
 
   <div id="math">
@@ -351,7 +352,7 @@ function drawHC(){
 // chart 1: cost per contract year
 function chart1(r){
   const svg = $('c1'); svg.innerHTML = '';
-  const Y = S.years, L = 64, W = 544, H = 352, T = 24, B = 32, PW = W - L, PH = H - T - B;
+  const Y = S.years, L = 64, W = 544, H = 440, T = 24, B = 32, PW = W - L, PH = H - T - B;
   if (hover && hover.c === 1) hover.t = Math.max(0, Math.min(Y-1, Math.floor((hover.fx - L)/(PW/Y))));
   const ymax = nice(Math.max(...V.flatMap(k => r[k].years)));
   const yv = v => T + PH - v/ymax*PH;
@@ -381,7 +382,7 @@ function chart1(r){
 // chart 2: running total by month, with the month the cheapest supplier changes
 function chart2(r){
   const svg = $('c2'); svg.innerHTML = '';
-  const Y = S.years, M = 12*Y, L = 64, R = 64, W = 544, H = 352, T = 24, B = 32, PW = W - L - R, PH = H - T - B;
+  const Y = S.years, M = 12*Y, L = 64, R = 64, W = 544, H = 440, T = 24, B = 32, PW = W - L - R, PH = H - T - B;
   const series = {}; for (const k of V) series[k] = cumulative(r[k]);
   const ymax = nice(Math.max(...V.map(k => r[k].total)));
   const xm = mo => L + mo/M*PW, yv = v => T + PH - v/ymax*PH;
@@ -426,7 +427,7 @@ for (const k of V) {
 function chart3(r, order){
   const max = r[order[2]].total;
   order.forEach((k, idx) => {
-    const d = rowEl[k], p = r[k].parts; d.style.transform = 'translateY(' + (idx*124) + 'px)';
+    const d = rowEl[k], p = r[k].parts; d.style.transform = 'translateY(' + (idx*148) + 'px)';
     d.classList.toggle('first', idx === 0 && drawn >= 1); d.classList.toggle('hov', !!hover && hover.c === 3 && hover.k === k);
     d.querySelector('.tot').innerHTML = eur(r[k].total*drawn) + (idx && drawn >= 1 ? '<span class="dif">+' + eur(r[k].total - r[order[0]].total) + '</span>' : '');
     d.querySelector('.mini').innerHTML = PARTS.map(([key,,op]) => { const w = Math.max(0, p[key])/max*100*drawn;
