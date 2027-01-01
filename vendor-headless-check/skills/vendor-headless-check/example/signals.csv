@@ -1,6 +1,26 @@
 signal,value,source,note
+product_type,Procure-to-pay suite,https://www.example.com/product,
+purpose,"Employees request purchases; procurement approves, orders and pays suppliers",https://www.example.com/product,
 api_auth,oauth_and_api_key,https://docs.example.com/api/auth,
-webhooks,partial,https://docs.example.com/api/webhooks,Only invoices and purchase orders
 same_api,unknown,,Not mentioned anywhere in the docs
 mcp,official_remote,https://docs.example.com/mcp,12 tools
 docs_access,partly_login,https://docs.example.com/contracts,Contracts module docs need a customer login
+webhooks,partial,https://docs.example.com/api/webhooks,Only invoices and purchase orders
+webhook_setup_api,no,https://docs.example.com/api/webhooks,Endpoints are added in the admin screen only
+webhook_signed,yes,https://docs.example.com/api/webhooks#signatures,HMAC signature header
+webhook_retries,unknown,,Not mentioned
+unattended_auth,yes,https://docs.example.com/api/auth#client-credentials,OAuth client credentials
+scopes,partial,https://docs.example.com/api/auth#scopes,Read or read-write for the whole account; no per-object scopes
+attachments,yes,https://docs.example.com/api/attachments,Upload files to invoices and orders
+pagination,yes,https://docs.example.com/api/pagination,Cursor
+filtering,partial,https://docs.example.com/api/invoices#list,Filter by status; no updated-since filter
+rate_limits,unknown,,Not published
+custom_fields_inline,no,https://docs.example.com/api/custom-fields,Custom fields need a second call after the record is created
+modern_api,yes,https://docs.example.com/api,REST/JSON
+open_spec,yes,https://docs.example.com/api/openapi.json,OpenAPI
+getting_started,yes,https://docs.example.com/api/quickstart,
+self_serve_auth,partial,https://docs.example.com/api/auth,Support has to switch on API access first
+sandbox,partial,https://docs.example.com/api/sandbox,On request
+examples,partial,https://docs.example.com/api/suppliers,curl examples only
+errors,yes,https://docs.example.com/api/errors,
+ai_readable_docs,no,https://docs.example.com/api,No llms.txt or markdown pages
