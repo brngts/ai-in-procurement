@@ -1,0 +1,11 @@
+%% Supplier onboarding. Source: playbooks/supplier-onboarding.md
+flowchart LR
+    R[Request in Slack] --> AG((Agent<br/>reads, decides, explains))
+    AG -. loads .-> SK[Skill: supplier-onboarding]
+    AG --> W1[Sanctions check]
+    AG --> W2[Duplicate check]
+    AG --> W3[Risk tier by rules]
+    AG --> W4[Approver lookup]
+    W1 & W2 & W3 & W4 --> LOG[(Execution log)]
+    AG --> H[Person approves]
+    H --> ERP[Supplier created in ERP]

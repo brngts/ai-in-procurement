@@ -1,0 +1,157 @@
+{
+  "name": "Demo - Reset demo data",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Click to reset before a rehearsal",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Suppliers"
+        }
+      },
+      "name": "Clear suppliers",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Made-up suppliers. Fake VAT numbers on purpose, so VIES says 'not valid' for them.\nreturn [\n  { supplier_id: 'SUP-1001', legal_name: 'Northwind Office Supplies GmbH', country: 'DE', vat_id: 'DE000000001', category: 'Office supplies', annual_spend_eur: 8000, personal_data: false, risk_tier: 'Tier 1', status: 'Active', requested_by: 'demo', contact_email: 'orders@northwind.example' },\n  { supplier_id: 'SUP-1002', legal_name: 'Bluebird Cloud Analytics Ltd', country: 'IE', vat_id: 'IE0000002X', category: 'Software (SaaS)', annual_spend_eur: 65000, personal_data: true, risk_tier: 'Tier 3', status: 'Active', requested_by: 'demo', contact_email: 'billing@bluebird.example' },\n  { supplier_id: 'SUP-1003', legal_name: 'Contoso Events B.V.', country: 'NL', vat_id: 'NL000000003B01', category: 'Events', annual_spend_eur: 30000, personal_data: true, risk_tier: 'Tier 3', status: 'Active', requested_by: 'demo', contact_email: 'hello@contoso-events.example' },\n  { supplier_id: 'SUP-1004', legal_name: 'Fabrikam Translation SARL', country: 'FR', vat_id: 'FR00000000004', category: 'Professional services', annual_spend_eur: 12000, personal_data: false, risk_tier: 'Tier 1', status: 'Active', requested_by: 'demo', contact_email: 'team@fabrikam.example' },\n  { supplier_id: 'SUP-1005', legal_name: 'Tailspin Hardware S.L.', country: 'ES', vat_id: 'ESX0000005X', category: 'Hardware', annual_spend_eur: 45000, personal_data: false, risk_tier: 'Tier 2', status: 'Active', requested_by: 'demo', contact_email: 'sales@tailspin.example' }\n].map(j => ({ json: j }));",
+        "language": "javaScript",
+        "mode": "runOnceForAllItems"
+      },
+      "name": "Five made-up suppliers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Suppliers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [],
+          "value": {}
+        }
+      },
+      "name": "Add them back",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Onboarding checklist"
+        }
+      },
+      "name": "Clear onboarding checklist",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "content": "## Reset demo data\nRun by hand before you try the agent or show it to someone.\n\nEmpties **Demo - Suppliers**, puts the 5 made-up suppliers back and empties **Demo - Onboarding checklist**.\n\nAlso the easiest way to fill the supplier table the first time.\n\n**After import:** pick your two tables in the four data table nodes.",
+        "height": 320,
+        "width": 620,
+        "color": 7
+      },
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -360
+      ]
+    }
+  ],
+  "connections": {
+    "Click to reset before a rehearsal": {
+      "main": [
+        [
+          {
+            "node": "Clear suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear suppliers": {
+      "main": [
+        [
+          {
+            "node": "Five made-up suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Five made-up suppliers": {
+      "main": [
+        [
+          {
+            "node": "Add them back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add them back": {
+      "main": [
+        [
+          {
+            "node": "Clear onboarding checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

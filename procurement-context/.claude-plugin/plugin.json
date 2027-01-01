@@ -1,0 +1,6 @@
+{
+  "name": "procurement-context",
+  "description": "Procurement team context: policies, playbooks, diagrams and skills for contract review, NDA review, supplier onboarding, renewals, RFP scoring and intake.",
+  "version": "0.1.0",
+  "author": { "name": "Procurement team (demo)" }
+}

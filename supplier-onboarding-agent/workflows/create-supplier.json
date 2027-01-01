@@ -1,0 +1,425 @@
+{
+  "name": "Demo - Create supplier",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "legal_name"
+            },
+            {
+              "name": "country"
+            },
+            {
+              "name": "vat_id"
+            },
+            {
+              "name": "category"
+            },
+            {
+              "name": "annual_spend_eur",
+              "type": "number"
+            },
+            {
+              "name": "data_access"
+            },
+            {
+              "name": "contact_email"
+            },
+            {
+              "name": "requested_by"
+            }
+          ]
+        }
+      },
+      "name": "When called by the agent",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Check supplier"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "legal_name": "={{ $json.legal_name }}",
+            "country": "={{ $json.country }}",
+            "vat_id": "={{ $json.vat_id }}",
+            "category": "={{ $json.category }}",
+            "annual_spend_eur": "={{ $json.annual_spend_eur }}",
+            "data_access": "={{ $json.data_access }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "legal_name",
+              "displayName": "legal_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "vat_id",
+              "displayName": "vat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "annual_spend_eur",
+              "displayName": "annual_spend_eur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "data_access",
+              "displayName": "data_access",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Run Check supplier again",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.can_proceed }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Safe to create?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Suppliers"
+        },
+        "returnAll": true
+      },
+      "name": "Get suppliers for next ID",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        736,
+        -48
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('When called by the agent').first().json;\nconst check = $('Run Check supplier again').first().json;\nconst nums = $('Get suppliers for next ID').all().map(i => parseInt(String(i.json.supplier_id || '').replace('SUP-', ''), 10)).filter(n => !isNaN(n));\nconst next = (nums.length ? Math.max.apply(null, nums) : 1000) + 1;\nreturn [{ json: {\n  supplier_id: 'SUP-' + next,\n  legal_name: input.legal_name,\n  country: input.country,\n  vat_id: check.supplier.vat_id,\n  category: input.category,\n  annual_spend_eur: check.supplier.annual_spend_eur,\n  personal_data: check.supplier.data_access === 'personal',\n  risk_tier: check.risk_tier,\n  status: 'Pending documents',\n  requested_by: input.requested_by || '',\n  contact_email: input.contact_email || ''\n} }];"
+      },
+      "name": "Build supplier record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Suppliers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Add supplier",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1184,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rec = $('Build supplier record').first().json;\nconst check = $('Run Check supplier again').first().json;\nconst owners = {\n  'Supplier details form': 'Supplier',\n  'Bank details on company letterhead': 'Supplier',\n  'Signed NDA': 'Supplier + Procurement',\n  'Security review (approved by Head of IT)': 'Head of IT',\n  'DPA checked by Legal': 'Legal',\n  'CFO sign-off': 'CFO',\n  'VAT re-check in VIES': 'Procurement'\n};\nreturn check.required_documents.map(d => ({ json: { supplier_id: rec.supplier_id, legal_name: rec.legal_name, document: d, owner: owners[d] || 'Procurement', status: 'Open' } }));"
+      },
+      "name": "Build document checklist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Demo - Onboarding checklist"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "name": "Add checklist items",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rec = $('Build supplier record').first().json;\nconst check = $('Run Check supplier again').first().json;\nconst fromSupplier = $('Build document checklist').all().map(i => i.json).filter(i => i.owner.indexOf('Supplier') === 0).map(i => i.document);\nconst lines = [\n  'Subject: Welcome aboard, ' + rec.legal_name + ' (' + rec.supplier_id + ')',\n  '',\n  'Hello,',\n  '',\n  'Thank you for working with us. To finish setting you up as a supplier, please send us:',\n  ''\n].concat(fromSupplier.map(d => '- ' + d)).concat([\n  '',\n  'Please quote your supplier number ' + rec.supplier_id + ' in every reply and on every invoice.',\n  '',\n  'Kind regards,',\n  'Procurement team'\n]);\nreturn [{ json: {\n  created: true,\n  supplier_id: rec.supplier_id,\n  legal_name: rec.legal_name,\n  status: rec.status,\n  risk_tier: check.risk_tier,\n  risk_reason: check.risk_reason,\n  approver: check.approver,\n  quotes_required: check.quotes_required,\n  vat_check: check.vat_check,\n  checklist: $('Build document checklist').all().map(i => ({ document: i.json.document, owner: i.json.owner, status: i.json.status })),\n  welcome_email_draft: { to: rec.contact_email, body: lines.join('\\n'), sent: false }\n} }];"
+      },
+      "name": "Summary and welcome email draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1968,
+        -48
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "created",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "r2",
+              "name": "message",
+              "value": "Nothing was created. The checks found a blocker, so a person has to look at this first.",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "blockers",
+              "value": "={{ $json.blockers }}",
+              "type": "array"
+            },
+            {
+              "id": "r4",
+              "name": "duplicates",
+              "value": "={{ $json.duplicates }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Stop and explain",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Create supplier (writes data)\nThe agent may only call this after a person approves.\n\n1. Runs **Check supplier** again. Any blocker: nothing is created.\n2. Adds the supplier with the next free ID and status *Pending documents*.\n3. Adds one checklist row per required document.\n4. Drafts a welcome email. **Nothing is sent.**\n\n**After import:** in *Run Check supplier again* pick your imported **Demo - Check supplier** workflow. In the three data table nodes pick your **Demo - Suppliers** and **Demo - Onboarding checklist** tables.",
+        "height": 420,
+        "width": 700,
+        "color": 7
+      },
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -480
+      ]
+    }
+  ],
+  "connections": {
+    "When called by the agent": {
+      "main": [
+        [
+          {
+            "node": "Run Check supplier again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Check supplier again": {
+      "main": [
+        [
+          {
+            "node": "Safe to create?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe to create?": {
+      "main": [
+        [
+          {
+            "node": "Get suppliers for next ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and explain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get suppliers for next ID": {
+      "main": [
+        [
+          {
+            "node": "Build supplier record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build supplier record": {
+      "main": [
+        [
+          {
+            "node": "Add supplier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add supplier": {
+      "main": [
+        [
+          {
+            "node": "Build document checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build document checklist": {
+      "main": [
+        [
+          {
+            "node": "Add checklist items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add checklist items": {
+      "main": [
+        [
+          {
+            "node": "Summary and welcome email draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

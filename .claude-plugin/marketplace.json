@@ -1,0 +1,19 @@
+{
+  "name": "ai-in-procurement",
+  "owner": {
+    "name": "Procurement that builds (starter kit)"
+  },
+  "description": "Starter kit from the talk 'Procurement that builds': a team interview skill and an example procurement context repo.",
+  "plugins": [
+    {
+      "name": "team-process-interview",
+      "source": "./team-interview",
+      "description": "A 40-minute guided interview that turns how one team member works into one long Markdown file."
+    },
+    {
+      "name": "procurement-context",
+      "source": "./procurement-context",
+      "description": "Example procurement context repo (fictional Brightwater Group): policies, playbooks, diagrams and six skills."
+    }
+  ]
+}

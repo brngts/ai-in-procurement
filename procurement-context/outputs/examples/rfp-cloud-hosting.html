@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RFP: cloud hosting</title>
+<style>
+  :root { --bg:#fafafa; --card:#fff; --text:#191919; --muted:#6b6b6b; --line:#e6e6e6; --accent:#ea4b71; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --card:#1e1e1e; --text:#f2f2f2; --muted:#9a9a9a; --line:#2c2c2c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:960px; margin:0 auto; padding:48px 24px; }
+  h1 { font-size:32px; font-weight:500; margin:0 0 8px; }
+  p.sub { color:var(--muted); margin:0 0 32px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; margin-bottom:24px; }
+  .weights { display:grid; grid-template-columns:1fr 1fr; gap:20px 40px; }
+  label { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin-bottom:6px; }
+  label b { color:var(--text); font-weight:500; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  .total { margin-top:16px; font-size:14px; color:var(--muted); }
+  .total.bad { color:var(--accent); }
+  .row { display:grid; grid-template-columns:120px 1fr 60px; gap:16px; align-items:center; margin:14px 0; transition:transform .3s; }
+  .bar { height:14px; border-radius:7px; background:var(--line); overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--muted); border-radius:7px; transition:width .3s; }
+  .row.lead .bar i { background:var(--accent); }
+  .row.lead span:first-child { font-weight:600; }
+  .score { text-align:right; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 4px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:400; }
+  footer { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>RFP: cloud hosting</h1>
+  <p class="sub">Three bids, scored 0 to 10 by two scorers. Move the weights to see how the ranking changes.</p>
+
+  <section class="card">
+    <div class="weights" id="weights"></div>
+    <div class="total" id="total"></div>
+  </section>
+
+  <section class="card" id="ranking"></section>
+
+  <section class="card">
+    <table>
+      <thead><tr><th>Bidder</th><th>Price</th><th>Quality</th><th>Delivery</th><th>Sustainability</th></tr></thead>
+      <tbody id="scores"></tbody>
+    </table>
+  </section>
+
+  <footer>Scores: skills/rfp-scoring/scripts/example-scores.csv (fictional). Totals are calculated the same way as scripts/score.py. Default weights from playbooks/rfp.md.</footer>
+</main>
+<script>
+const criteria = ["price", "quality", "delivery", "sustainability"];
+const weights = { price: 40, quality: 30, delivery: 20, sustainability: 10 };
+const bids = [
+  { bidder: "Bidder A", price: 8, quality: 7, delivery: 7, sustainability: 8 },
+  { bidder: "Bidder B", price: 6, quality: 8, delivery: 8, sustainability: 7 },
+  { bidder: "Bidder C", price: 7, quality: 7, delivery: 6.5, sustainability: 7 },
+];
+
+const wEl = document.getElementById("weights");
+criteria.forEach(c => {
+  const div = document.createElement("div");
+  div.innerHTML = `<label>${c[0].toUpperCase() + c.slice(1)} <b id="v-${c}">${weights[c]}%</b></label>
+    <input type="range" min="0" max="70" step="5" value="${weights[c]}" data-c="${c}">`;
+  wEl.appendChild(div);
+});
+wEl.addEventListener("input", e => {
+  weights[e.target.dataset.c] = Number(e.target.value);
+  render();
+});
+
+document.getElementById("scores").innerHTML = bids.map(b =>
+  `<tr><td>${b.bidder}</td>${criteria.map(c => `<td>${b[c]}</td>`).join("")}</tr>`).join("");
+
+function render() {
+  const sum = criteria.reduce((s, c) => s + weights[c], 0);
+  criteria.forEach(c => document.getElementById("v-" + c).textContent = weights[c] + "%");
+  const t = document.getElementById("total");
+  t.textContent = sum === 100 ? "Weights add up to 100%." : `Weights add up to ${sum}%. They need to add up to 100%.`;
+  t.className = "total" + (sum === 100 ? "" : " bad");
+  const ranked = bids
+    .map(b => ({ bidder: b.bidder, total: criteria.reduce((s, c) => s + b[c] * weights[c] / 100, 0) }))
+    .sort((a, b) => b.total - a.total);
+  document.getElementById("ranking").innerHTML = ranked.map((r, i) =>
+    `<div class="row ${i === 0 ? "lead" : ""}"><span>${r.bidder}</span>
+     <div class="bar"><i style="width:${Math.min(r.total * 10, 100)}%"></i></div>
+     <span class="score">${r.total.toFixed(2)}</span></div>`).join("");
+}
+render();
+</script>
+</body>
+</html>

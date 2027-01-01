@@ -1,0 +1,11 @@
+{
+  "name": "procurement-context",
+  "owner": { "name": "Procurement team (demo)" },
+  "plugins": [
+    {
+      "name": "procurement-context",
+      "source": "./",
+      "description": "Procurement policies, playbooks and skills for the whole company."
+    }
+  ]
+}
